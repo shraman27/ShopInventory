@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shop Inventory</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#6750A4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TailorStock">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="style.css?v=10">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar Drawer -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="shop-avatar">
+                <span class="material-icons-round">storefront</span>
+            </div>
+            <div class="shop-info">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                    <h2 id="sidebar-shop-name">TailorShop</h2>
+                    <span class="material-icons-round" id="btn-edit-shop-name"
+                        style="font-size: 14px; cursor: pointer; color: var(--md-sys-color-primary);"
+                        title="Edit Shop Name">edit</span>
+                </div>
+                <p>Inventory Manager</p>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Quick Navigation</h3>
+            <button class="sidebar-item" data-side-nav="dashboard">
+                <span class="material-icons-round">inventory_2</span> Inventory
+            </button>
+            <button class="sidebar-item" data-side-nav="bill">
+                <span class="material-icons-round">receipt_long</span> Quick Bill
+            </button>
+            <button class="sidebar-item" data-side-nav="add">
+                <span class="material-icons-round">add_circle</span> Add Item
+            </button>
+            <button class="sidebar-item" data-side-nav="orders">
+                <span class="material-icons-round">shopping_cart</span> Order List
+            </button>
+            <button class="sidebar-item" data-side-nav="khata">
+                <span class="material-icons-round">menu_book</span> Khata (Ledger)
+            </button>
+            <button class="sidebar-item" data-side-nav="services">
+                <span class="material-icons-round">design_services</span> Tailoring Services
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Reports & Management</h3>
+            <button class="sidebar-item" data-side-nav="history">
+                <span class="material-icons-round">history</span> Sales History
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title toggle-header" id="sidebar-cat-toggle"
+                style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding-right: 12px;">
+                <span>Shop Categories</span>
+                <span class="material-icons-round arrow-icon"
+                    style="transition: transform 0.3s ease;">expand_more</span>
+            </div>
+            <div id="sidebar-categories-list" class="collapsible-content"
+                style="overflow: hidden; transition: max-height 0.3s ease-out;">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <button class="sidebar-item" data-side-nav="settings">
+                <span class="material-icons-round">settings</span> Manage Categories
+            </button>
+        </div>
+    </aside>
+
+    <div class="app-container">
+        <!-- Top App Bar -->
+        <header class="top-app-bar" id="app-bar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button id="btn-back" class="btn-icon-only" style="display: none;">
+                    <span class="material-icons-round">arrow_back</span>
+                </button>
+                <button id="hamburger-menu" class="btn-icon-only">
+                    <span class="material-icons-round">menu</span>
+                </button>
+                <h1 id="app-title">Shop Inventory</h1>
+            </div>
+            <div class="top-app-bar-actions" id="app-actions">
+                <button id="btn-settings" class="btn-icon-only" title="Manage Categories">
+                    <span class="material-icons-round">settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <div id="inventory-stats-container"
+                    style="display: flex; gap: 10px; overflow-x: auto; padding: 12px 16px 4px 16px; margin-bottom: 4px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
+                    <!-- Stats injected via JS -->
+                </div>
+
+                <div class="search-container" style="margin-top: 4px; margin-bottom: 8px;">
+                    <span class="material-icons-round search-icon">search</span>
+                    <input type="text" id="search-input" placeholder="Search code or color..." autocomplete="off">
+                </div>
+
+                <div class="chip-group" id="category-filters">
+                    <button class="chip active" data-category="All">All</button>
+                    <!-- Chips injected here via JS -->
+                </div>
+
+                <div class="inventory-list" id="dashboard-list">
+                    <!-- Items injected here via JS -->
+                </div>
+
+
+                <!-- Quick Bill FAB -->
+                <!-- Quick Bill moved to Bottom Nav -->
+            </section>
+
+            <!-- Quick Bill View -->
+            <section id="view-bill" class="view">
+                <div class="settings-header" style="display: none;">
+                    <h2>Billing Dashboard</h2>
+                </div>
+
+                <!-- Modern Billing Mode Toggle -->
+                <div
+                    style="display: flex; background: var(--md-sys-color-surface-variant); padding: 6px; border-radius: 12px; margin-bottom: 24px;">
+                    <button type="button" id="btn-mode-quick" class="tab-button active"
+                        style="flex: 1; padding: 10px; background: var(--md-sys-color-surface); border: none; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: var(--md-sys-color-primary); font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+                        <span class="material-icons-round"
+                            style="font-size: 18px; vertical-align: middle; margin-right: 4px;">bolt</span> Quick Bill
+                    </button>
+                    <button type="button" id="btn-mode-advance" class="tab-button"
+                        style="flex: 1; padding: 10px; background: transparent; border: none; border-radius: 8px; color: var(--md-sys-color-on-surface-variant); font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+                        <span class="material-icons-round"
+                            style="font-size: 18px; vertical-align: middle; margin-right: 4px;">inventory</span> Advance
+                        Bill
+                    </button>
+                </div>
+
+                <div class="md-form"
+                    style="background: var(--md-sys-color-surface-variant); padding: 16px; border-radius: var(--border-radius-medium); margin-bottom: 24px;">
+                    <h3 style="margin-top: 0; font-size: 16px;">Add Item to Bill</h3>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label
+                            style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase;">Select
+                            Category</label>
+                        <!-- Premium Searchable Dropdown for Categories -->
+                        <div class="service-dropdown" style="margin-bottom: 0;">
+                            <div id="bill-cat-drop-trigger" class="srv-drop-trigger"
+                                onclick="window.toggleBillCatMenu(event)">
+                                <span id="bill-cat-current-label">Choose Category...</span>
+                                <span class="material-icons-round" style="color: #888;">expand_more</span>
+                            </div>
+                            <div id="bill-cat-drop-menu" class="srv-drop-menu" style="top: 50px;">
+                                <div class="srv-search-container">
+                                    <div class="srv-search-box">
+                                        <span class="material-icons-round srv-search-icon">search</span>
+                                        <input type="text" id="bill-cat-inner-search" class="srv-search-input"
+                                            placeholder="Search category..." oninput="window.filterBillCatList()"
+                                            onclick="event.stopPropagation()">
+                                    </div>
+                                </div>
+                                <div id="bill-cat-inner-list" class="srv-list">
+                                    <!-- Categories injected here -->
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="bill-category" value="">
+                    </div>
+
+                    <!-- Advance Mode Item Selection -->
+                    <div class="form-group" id="bill-item-group" style="display: none;">
+                        <label>Select Specific Item</label>
+                        <select id="bill-item">
+                            <option value="">Select Item...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="bill-shade-group" style="display: none;">
+                        <label>Select Variant / Shade</label>
+                        <select id="bill-shade">
+                            <option value="">Select Shade...</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Retail Price (₹)</label>
+                            <input type="number" id="bill-price" step="any" placeholder="Auto-fills">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Unit</label>
+                            <select id="bill-unit">
+                                <option value="">Select...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Split Quantity Logic -->
+                    <div class="form-group" id="bill-qty-group">
+                        <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 140px;">
+                                <label style="font-size: 13px;">Quantity / Pieces</label>
+                                <div class="qty-control-wrapper"
+                                    style="display: flex; align-items: center; border: 1px solid var(--md-sys-color-outline); border-radius: var(--border-radius-small); overflow: hidden; height: 52px; background: var(--md-sys-color-surface);">
+                                    <button type="button" id="btn-qty-minus"
+                                        style="width: 36px; height: 100%; border: none; background: transparent; color: var(--md-sys-color-primary); cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                                        <span class="material-icons-round" style="font-size: 20px;">remove</span>
+                                    </button>
+                                    <input type="number" id="bill-qty-main" min="1" step="1" value="1"
+                                        style="flex: 1; border: none; height: 100%; font-size: 16px; font-weight: bold; text-align: center; background: transparent; outline: none; padding: 0; min-width: 30px;">
+                                    <button type="button" id="btn-qty-plus"
+                                        style="width: 36px; height: 100%; border: none; background: transparent; color: var(--md-sys-color-primary); cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                                        <span class="material-icons-round" style="font-size: 20px;">add</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Only visible if Unit is Meter -->
+                            <div id="meter-measurement-group" style="flex: 1.5; min-width: 180px; display: none;">
+                                <label style="font-size: 13px;">Cut Size (Per Piece)</label>
+                                <div class="qty-control-wrapper"
+                                    style="display: flex; align-items: center; border: 1px solid var(--md-sys-color-outline); border-radius: var(--border-radius-small); overflow: hidden; height: 52px; background: var(--md-sys-color-surface);">
+                                    <button type="button" id="btn-measure-minus" class="btn-icon-tiny"
+                                        style="height: 100%; width: 40px; border-radius: 0; background: transparent; color: var(--md-sys-color-primary);">
+                                        <span class="material-icons-round">remove</span>
+                                    </button>
+                                    <input type="number" id="bill-qty-measure" min="0" step="any" placeholder="0"
+                                        style="flex: 1; height: 100%; border: none; font-size: 16px; font-weight: bold; text-align: center; outline: none; background: transparent; min-width: 50px;">
+                                    <button type="button" id="btn-measure-plus" class="btn-icon-tiny"
+                                        style="height: 100%; width: 44px; border-radius: 0; background: transparent; color: var(--md-sys-color-primary);">
+                                        <span class="material-icons-round">add</span>
+                                    </button>
+                                    <div class="unit-toggle"
+                                        style="display: flex; background: var(--md-sys-color-surface-container-highest); padding: 2px; border-radius: 12px; height: 42px; align-items: center; margin-right: 6px; margin-left: 4px; border: 1px solid var(--md-sys-color-outline-variant); overflow: hidden;">
+                                        <button type="button" id="btn-unit-m" class="unit-toggle-btn active"
+                                            style="padding: 0 12px; height: 100%; border: none; border-radius: 10px; background: var(--md-sys-color-surface); font-weight: 900; cursor: pointer; font-size: 13px; transition: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">m</button>
+                                        <button type="button" id="btn-unit-cm" class="unit-toggle-btn"
+                                            style="padding: 0 12px; height: 100%; border: none; border-radius: 10px; background: transparent; font-weight: 900; cursor: pointer; font-size: 13px; color: var(--md-sys-color-on-surface-variant); transition: none;">cm</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="smart-qty-chips" style="display: none; flex-wrap: wrap; gap: 6px; margin-top: 12px;">
+                            <!-- Chips injected via JS -->
+                        </div>
+
+                        <div id="smart-qty-display"
+                            style="font-size: 13px; color: var(--md-sys-color-primary); font-weight: 600; margin-top: 10px; text-align: right; display: none;">
+                            Total: 0.00 m</div>
+                        <input type="hidden" id="bill-qty">
+                    </div>
+
+                    <button type="button" id="btn-add-to-bill" class="btn-secondary"
+                        style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 18px; font-weight: 700;">
+                        <span class="material-icons-round">add</span> Add to Bill
+                    </button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3
+                        style="margin: 0; font-size: 14px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Current Bill Items</h3>
+                    <button type="button" id="btn-clear-bill"
+                        style="background: none; border: none; color: var(--md-sys-color-error); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                        <span class="material-icons-round" style="font-size: 16px;">delete_sweep</span> Clear All
+                    </button>
+                </div>
+                <div id="quick-bill-cart"
+                    style="margin-bottom: 24px; background: var(--md-sys-color-surface); border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant); overflow: hidden;">
+                    <!-- Added items will appear here -->
+                </div>
+
+                <form id="quick-bill-checkout-form" class="md-form">
+                    <div class="form-group total-display"
+                        style="background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); padding: 16px; border-radius: var(--border-radius-medium); font-size: 20px; font-weight: bold; text-align: center; margin-top: 8px; margin-bottom: 12px;">
+                        Cart Total: ₹<span id="bill-grand-total">0</span>
+                    </div>
+
+                    <!-- Discount Section -->
+                    <div
+                        style="background: var(--md-sys-color-surface-container-high); padding: 16px; border-radius: 16px; margin-bottom: 16px; border: 1px dashed var(--md-sys-color-outline-variant);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span style="font-size: 14px; font-weight: 700; color: var(--md-sys-color-primary);">Add
+                                Discount</span>
+                            <span id="bill-discount-label"
+                                style="font-size: 12px; font-weight: 600; color: var(--md-sys-color-on-surface-variant);">₹0.00
+                                Saved</span>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <div style="flex: 1;">
+                                <label
+                                    style="font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; display: block;">Percent
+                                    (%)</label>
+                                <input type="number" id="bill-discount-pct" placeholder="0" step="0.1" min="0" max="100"
+                                    style="width: 100%; height: 44px; text-align: center; font-weight: 700; border-radius: 10px; border: 1px solid var(--md-sys-color-outline);">
+                            </div>
+                            <div style="flex: 1;">
+                                <label
+                                    style="font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; display: block;">Amount
+                                    (₹)</label>
+                                <input type="number" id="bill-discount-amt" placeholder="0" step="any" min="0"
+                                    style="width: 100%; height: 44px; text-align: center; font-weight: 700; border-radius: 10px; border: 1px solid var(--md-sys-color-outline);">
+                            </div>
+                        </div>
+                        <div
+                            style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 700; font-size: 16px;">Final Total:</span>
+                            <span style="font-weight: 900; font-size: 22px; color: var(--md-sys-color-primary);">₹<span
+                                    id="bill-final-total">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Mode -->
+                    <div style="margin-bottom: 16px;">
+                        <label
+                            style="font-size: 12px; font-weight: 700; color: var(--md-sys-color-on-surface-variant); margin-bottom: 8px; display: block;">Payment
+                            Mode</label>
+                        <div class="segmented-control"
+                            style="display: flex; background: var(--md-sys-color-surface-container-highest); border-radius: 12px; padding: 4px;">
+                            <label style="flex: 1;">
+                                <input type="radio" name="bill-payment-mode" value="Cash" checked
+                                    style="display: none;">
+                                <div class="payment-mode-pill"
+                                    style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 10px; font-weight: 700; transition: all 0.2s;">
+                                    <span class="material-icons-round" style="font-size: 20px;">payments</span> Cash
+                                </div>
+                            </label>
+                            <label style="flex: 1;">
+                                <input type="radio" name="bill-payment-mode" value="Online" style="display: none;">
+                                <div class="payment-mode-pill"
+                                    style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border-radius: 10px; font-weight: 700; transition: all 0.2s;">
+                                    <span class="material-icons-round" style="font-size: 20px;">qr_code_2</span> Online
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Khata Integration Toggle Row -->
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--md-sys-color-surface-container); border-radius: 12px; margin-top: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="material-icons-round"
+                                style="color: var(--md-sys-color-primary); font-size: 22px;">menu_book</span>
+                            <div>
+                                <div style="font-weight: 600; font-size: 14px;">Add to Khata</div>
+                                <div style="font-size: 11px; color: var(--md-sys-color-on-surface-variant);">Track
+                                    credit in ledger</div>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="khata-bill-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Khata Section (hidden by default) -->
+                    <div id="khata-bill-section"
+                        style="display: none; margin-top: 12px; padding: 14px; background: var(--md-sys-color-surface-variant); border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);">
+                        <div class="form-group">
+                            <label>Select Party</label>
+                            <div class="service-dropdown">
+                                <div class="srv-drop-trigger" id="bill-party-drop-trigger"
+                                    onclick="window.toggleBillPartyMenu(event)">
+                                    <span id="bill-party-current-label">-- Select a party --</span>
+                                    <span class="material-icons-round">expand_more</span>
+                                </div>
+                                <div class="srv-drop-menu" id="bill-party-drop-menu">
+                                    <div class="srv-search-container">
+                                        <div class="srv-search-box">
+                                            <span class="material-icons-round srv-search-icon">search</span>
+                                            <input type="text" id="bill-party-inner-search" class="srv-search-input"
+                                                placeholder="Search party name..."
+                                                oninput="window.filterBillPartyList()">
+                                        </div>
+                                    </div>
+                                    <div class="srv-list" id="bill-party-inner-list">
+                                        <!-- Parties injected via JS -->
+                                    </div>
+                                </div>
+                                <input type="hidden" id="bill-party-select" value="">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 12px;">
+                            <label>Amount Received (₹)</label>
+                            <input type="number" id="bill-amount-received" placeholder="0" step="any">
+                        </div>
+
+                        <div id="bill-balance-display"
+                            style="font-size: 13px; font-weight: 600; color: #dc3545; margin-top: 8px; padding: 8px 12px; background: #ffebee; border-radius: 8px; display: none;">
+                            <span class="material-icons-round"
+                                style="font-size: 15px; vertical-align: middle; margin-right: 4px;">account_balance_wallet</span>
+                            Balance to Khata: ₹<span id="bill-remaining-balance">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Customer Details Box -->
+                    <div class="customer-info-box" style="background: var(--md-sys-color-surface-container-low); border: 1.5px solid var(--md-sys-color-outline-variant); border-radius: 20px; padding: 16px; margin-bottom: 24px; border-left: 6px solid var(--md-sys-color-primary);">
+                        <div style="font-size: 11px; font-weight: 800; color: var(--md-sys-color-primary); text-transform: uppercase; margin-bottom: 16px; letter-spacing: 1px; display: flex; align-items: center; gap: 6px;">
+                            <span class="material-icons-round" style="font-size: 18px;">person_outline</span>
+                            Customer Details
+                        </div>
+
+                        <div class="form-group" style="margin-top: 0;">
+                            <label>Customer Name (Optional)</label>
+                            <input type="text" id="bill-customer-name" placeholder="Enter customer name" autocomplete="off"
+                                class="custom-input"
+                                style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant); margin-bottom: 12px; background: var(--md-sys-color-surface);">
+
+                            <label>Customer Mobile Number</label>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div
+                                    style="padding: 10px 8px; background: #eee; border-radius: 8px; font-weight: 700; color: #666; font-size: 13px;">
+                                    +91</div>
+                                <input type="tel" id="bill-customer-phone" placeholder="10-digit number" pattern="[0-9]{10}"
+                                    style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); font-size: 14px; outline: none; transition: border-color 0.2s;">
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Profile Overview -->
+                        <div id="bill-customer-profile"
+                            style="display: none; background: #e3f2fd; border: 1px solid #90caf9; border-radius: 12px; padding: 12px; margin-top: 12px;">
+                            <div
+                                style="font-size: 11px; font-weight: 800; color: #1976d2; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 4px;">
+                                <span class="material-icons-round" style="font-size: 14px;">account_circle</span>
+                                Customer Overview
+                            </div>
+                            <div style="font-size: 14px; font-weight: 800; color: #0d47a1; margin-bottom: 4px; display: none;"
+                                id="bill-cust-name-display"></div>
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 13px; color: #0d47a1; font-weight: 500;">
+                                <div>Total Visits: <strong id="bill-cust-visits"
+                                        style="font-size: 14px; font-weight: 800;">0</strong></div>
+                                <div>Last Visit: <strong id="bill-cust-last" style="font-weight: 700;">N/A</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- No Record Found Message -->
+                        <div id="bill-customer-no-record"
+                            style="display: none; background: #fff3e0; border: 1px solid #ffcc80; border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 12px; color: #e65100; font-weight: 600; align-items: center; gap: 6px;">
+                            <span class="material-icons-round" style="font-size: 16px;">warning_amber</span>
+                            No previous record found (New Customer)
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 24px;">
+                        <button type="submit" id="btn-bill-whatsapp" class="btn-primary"
+                            style="display: flex; align-items: center; justify-content: center; gap: 8px; background-color: #25D366; color: white; border: none; width: 100%;">
+                            <span class="material-icons-round">send</span>
+                            Send Bill via WhatsApp
+                        </button>
+
+                        <button type="button" id="btn-bill-sms" class="btn-primary"
+                            style="display: flex; align-items: center; justify-content: center; gap: 8px; background-color: var(--md-sys-color-secondary); color: white; border: none; width: 100%;">
+                            <span class="material-icons-round">sms</span>
+                            Send Bill via SMS
+                        </button>
+
+                        <button type="button" id="btn-bill-save-khata" class="btn-secondary"
+                            style="display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--md-sys-color-primary); color: var(--md-sys-color-primary); font-weight: 600; width: 100%;">
+                            <span class="material-icons-round">save</span>
+                            Save Bill (No WhatsApp)
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Add Item View -->
+            <section id="view-add" class="view">
+                <form id="add-item-form" class="md-form">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="add-category" required>
+                            <option value="">Select Category...</option>
+                            <!-- Options injected here via JS -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="add-item-name" placeholder="Ex. Crimson Red" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Item Code</label>
+                        <input type="text" id="add-id-code" placeholder="Ex. LN-100">
+                    </div>
+
+                    <!-- Universal Color Override -->
+                    <div class="form-group color-picker-group" id="add-color-override-group">
+                        <label>Color Override</label>
+                        <div class="compact-color-row">
+                            <input type="color" id="add-hex" value="#FF0000"
+                                onchange="document.getElementById('add-hex-input-text').value = this.value">
+                            <input type="text" id="add-hex-input-text" placeholder="#FF0000" maxlength="7"
+                                autocomplete="off" value="#FF0000"
+                                onchange="document.getElementById('add-hex').value = this.value">
+                            <label title="Extract from Image">
+                                <input type="file" id="add-color-extract-upload" accept="image/*" style="display: none;"
+                                    onchange="window.handleMainColorImageUpload(event, 'add')">
+                                <span class="material-icons-round">image</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Integrated Chart Preview for Main Color (Add) -->
+                    <div id="add-color-chart-preview-container"
+                        style="display: none; flex-direction: column; gap: 12px; margin-top: 4px; margin-bottom: 16px;">
+                        <div
+                            style="position: relative; width: 100%; max-height: 250px; overflow: hidden; border-radius: 12px; border: 1px solid var(--md-sys-color-outline); background-color: #000; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="add-color-chart-canvas"
+                                style="max-width: 100%; max-height: 250px; cursor: crosshair; object-fit: contain;"></canvas>
+                            <div
+                                style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+                                Tap to pick color
+                            </div>
+                            <button type="button" class="btn-icon-tiny"
+                                style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff;"
+                                onclick="document.getElementById('add-color-chart-preview-container').style.display='none'">
+                                <span class="material-icons-round">close</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Variant Fields Container (Legacy/Specialized) -->
+                    <div id="variant-fields-container" style="display: none; flex-direction: column; gap: 16px;">
+                        <div class="form-group">
+                            <label>Color Name (Variant)</label>
+                            <input type="text" id="add-color-name" placeholder="Ex. Deep Shade">
+                        </div>
+                    </div>
+
+                    <div class="form-group"
+                        style="flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                        <label style="margin: 0;">Enable Item Photo</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="add-photo-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group product-gallery-group" id="add-photo-group" style="display: none;">
+                        <label style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Product Gallery (Max 6)</span>
+                            <span id="add-gallery-count" style="font-size: 12px; opacity: 0.7;">0/6</span>
+                        </label>
+
+                        <!-- Gallery Grid for Add Item -->
+                        <div id="add-gallery-grid" class="gallery-grid">
+                            <!-- Thumbnails injected via JS -->
+                        </div>
+
+                        <!-- Upload Button for Gallery -->
+                        <div class="gallery-upload-area">
+                            <input type="file" id="add-photo-gallery-new" accept="image/*" multiple
+                                style="display: none;">
+                            <button type="button" id="btn-add-gallery-photo-new" class="btn-secondary"
+                                style="width: 100%; margin-top: 12px;">
+                                <span class="material-icons-round"
+                                    style="font-size: 18px; margin-right: 8px;">add_a_photo</span>
+                                Add/Manage Photos
+                            </button>
+                            <p
+                                style="font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 6px; text-align: center;">
+                                Max 6 photos. Select any photo to set as the Dashboard Icon.
+                            </p>
+                        </div>
+
+                        <!-- HIDDEN field kept for internal logic -->
+                        <input type="file" id="add-photo" accept="image/*" style="display: none;">
+                    </div>
+
+                    <!-- Standard Fields Container (hidden for variant categories) -->
+                    <div id="standard-fields-container">
+                        <div id="add-stock-roll-group" style="display: flex; gap: 16px; margin-bottom: 20px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label id="add-rolls-label">No. of Rolls</label>
+                                <input type="number" id="add-rolls" min="0" step="1" value="0">
+                            </div>
+                            <div class="form-group" style="flex: 1;" id="add-extra-meters-group">
+                                <label id="add-extra-label">Extra Meters</label>
+                                <input type="number" id="add-extra-meters" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 16px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Retail Price (₹)</label>
+                                <input type="number" id="add-retail-price" min="0" step="any" placeholder="Auto-filled">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Min Stock Alert</label>
+                                <input type="number" id="add-min-stock" min="0" value="5">
+                            </div>
+                        </div>
+
+                        <!-- Multi-Unit Prices (Item Level) -->
+                        <div id="add-multi-unit-group" style="display: none; gap: 16px; margin-top: 20px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Dozen Price (₹)</label>
+                                <input type="number" id="add-dozen-price" min="0" step="any">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Piece Price (₹)</label>
+                                <input type="number" id="add-piece-price" min="0" step="any">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Variant/Shades Container (shown for variant categories) -->
+                    <div id="variant-shades-container" style="display: none;">
+                        <label
+                            style="font-size: 14px; color: var(--md-sys-color-on-surface-variant); font-weight: 500; margin-bottom: 8px; display: block;">Add
+                            Multiple Shades/Variants</label>
+                        <div class="shade-list-header">
+                            <span class="header-label name">Name / Shade</span>
+                            <span class="header-label qty">Quantity</span>
+                            <span class="header-label actions">Actions</span>
+                        </div>
+                        <div id="shades-list"></div>
+                        <button type="button" id="add-shade-row-btn" class="btn-secondary" style="margin-top: 8px;">+
+                            Add Shade</button>
+                    </div>
+
+                    <input type="hidden" id="add-stock" value="0">
+                    <input type="hidden" id="add-unit" value="Meter">
+                    <input type="hidden" id="add-wholesale-price" value="0">
+                    <input type="hidden" id="add-meters-per-roll" value="20">
+
+                    <button type="submit" class="btn-primary">Save Item</button>
+                </form>
+            </section>
+
+            <!-- Order List View -->
+            <section id="view-orders" class="view">
+                <div class="order-header"
+                    style="flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; border-bottom: 1px solid var(--md-sys-color-surface-variant); margin-bottom: 16px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h2
+                            style="font-size: 20px; font-weight: 700; color: var(--md-sys-color-on-surface); margin: 0;">
+                            Low Stock Items</h2>
+                        <div id="header-action-container" style="display: flex; gap: 8px;">
+                            <button type="button" id="btn-header-whatsapp" onclick="window.generateWhatsAppOrder(true)"
+                                class="btn-primary"
+                                style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 13px; border: none; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                <span class="material-icons-round" style="font-size: 18px;">share</span>
+                                <span id="header-share-text">Share</span>
+                            </button>
+                            <button type="button" id="btn-header-restock" onclick="window.bulkRestockItems(true)"
+                                class="btn-primary"
+                                style="display: none; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 13px; border: none; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                <span class="material-icons-round" style="font-size: 18px;">inventory_2</span>
+                                <span>Restock All</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mode Toggle -->
+                    <div class="segmented-control"
+                        style="display: flex; background: var(--md-sys-color-surface-container-highest); border-radius: 12px; padding: 4px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); position: relative; z-index: 1000;">
+                        <button type="button" id="btn-mode-order" class="segment-btn active"
+                            onclick="window.setOrderViewMode('order')"
+                            style="flex: 1; border: none; background: var(--md-sys-color-surface); color: var(--md-sys-color-primary); border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-size: 14px;">
+                            Make Order
+                        </button>
+                        <button type="button" id="btn-mode-update" class="segment-btn"
+                            onclick="window.setOrderViewMode('update')"
+                            style="flex: 1; border: none; background: transparent; color: var(--md-sys-color-on-surface-variant); border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 14px;">
+                            Update Stock
+                        </button>
+                    </div>
+                </div>
+
+                <div class="inventory-list" id="order-list"
+                    style="padding-bottom: 24px; display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Items injected here via JS -->
+                </div>
+            </section>
+
+            <section id="view-services" class="view no-scroll">
+                <div id="services-dashboard"
+                    style="flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative;">
+                    <!-- Compact Header -->
+                    <div
+                        style="padding: 6px 16px 0 16px; background: var(--md-sys-color-surface); z-index: 10; flex-shrink: 0;">
+
+                        <!-- Compact Overview Stats (like Khata summary) -->
+                        <div id="service-overview-stats"
+                            style="display: flex; align-items: center; background: var(--md-sys-color-surface-container-lowest); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                            <!-- Injected via JS -->
+                        </div>
+
+                        <!-- Kanban Tabs Logic moved into Stats above for more vertical space -->
+
+                        <!-- Search Bar -->
+                        <div style="display: flex; gap: 8px; margin-top: 6px; margin-bottom: 6px; align-items: center;">
+                            <div class="search-container" style="margin: 0; flex: 1; height: 38px;">
+                                <span class="material-icons-round search-icon">search</span>
+                                <input type="text" id="service-job-search" placeholder="Search customer or ticket ID..."
+                                    autocomplete="off" oninput="window.renderServiceJobs(this.value)">
+                            </div>
+                            <button class="btn-icon-only" onclick="window.showServiceFilterSheet()"
+                                style="width: 38px; height: 38px; background: var(--md-sys-color-surface-variant); border-radius: 19px; color: var(--md-sys-color-on-surface-variant); border: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
+                                <span class="material-icons-round" style="font-size: 18px;">filter_list</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Job List Container -->
+                    <div id="service-jobs-list" style="flex: 1; overflow-y: auto; padding: 8px 16px 100px 16px; -webkit-overflow-scrolling: touch;">
+                        <!-- Job Cards will be injected here -->
+                        <div
+                            style="text-align: center; color: var(--md-sys-color-on-surface-variant); margin-top: 40px;">
+                            Loading services...</div>
+                    </div>
+
+                    <!-- FAB for New Ticket -->
+                    <button id="btn-new-service-ticket"
+                        style="position: absolute; bottom: 84px; right: 20px; z-index: 100; width: 56px; height: 56px; border-radius: 28px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none; box-shadow: 0 4px 12px rgba(103, 80, 164, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s;">
+                        <span class="material-icons-round" style="font-size: 28px;">add</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Service Filter Popover -->
+            <div id="service-filter-sheet-overlay" class="filter-popover-overlay" onclick="if(event.target === this) window.hideServiceFilterSheet()">
+                <div class="filter-popover-box" id="service-filter-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0; font-size: 16px;">Filter Services</h3>
+                        <button class="btn-icon-only" onclick="window.hideServiceFilterSheet()"
+                            style="width: 32px; height: 32px; background: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface-variant); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                            <span class="material-icons-round" style="font-size: 18px;">close</span>
+                        </button>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="font-weight: 600; font-size: 13px; margin-bottom: 8px; display: block; color: var(--md-sys-color-on-surface-variant);">Time Range</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="service-date-filters">
+                            <button type="button" class="filter-chip active" data-filter="all" onclick="window.setServiceDateFilter('all')">All Time</button>
+                            <button type="button" class="filter-chip" data-filter="1d" onclick="window.setServiceDateFilter('1d')">1 Day</button>
+                            <button type="button" class="filter-chip" data-filter="7d" onclick="window.setServiceDateFilter('7d')">7 Days</button>
+                            <button type="button" class="filter-chip" data-filter="15d" onclick="window.setServiceDateFilter('15d')">15 Days</button>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" onclick="window.hideServiceFilterSheet()"
+                        style="width: 100%; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; background: var(--md-sys-color-primary); color: white; border: none; cursor: pointer;">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- =================== KHATA SECTION =================== -->
+            <section id="view-khata" class="view">
+                <div id="khata-dashboard" class="khata-container">
+                    <!-- Top Summary Card -->
+                    <div class="khata-summary-card">
+                        <div class="summary-col give">
+                            <span>You will give</span>
+                            <h2 id="khata-total-pay">₹0</h2>
+                        </div>
+                        <div class="summary-col get">
+                            <span>You will get</span>
+                            <h2 id="khata-total-receive">₹0</h2>
+                        </div>
+                    </div>
+
+                    <!-- Search and Add -->
+                    <div class="khata-actions-bar"
+                        style="display: flex; gap: 8px; margin: 10px 16px; align-items: center;">
+                        <div class="search-container" style="flex: 1; margin: 0; height: 38px;">
+                            <span class="material-icons-round search-icon">search</span>
+                            <input type="text" id="khata-search" placeholder="Search customer/supplier..."
+                                autocomplete="off">
+                        </div>
+                        <button class="btn-primary" id="btn-add-party"
+                            style="padding: 0; width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 19px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); display: flex; align-items: center; justify-content: center;">
+                            <span class="material-icons-round" style="font-size: 20px;">person_add</span>
+                        </button>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="khata-tabs"
+                        style="display: flex; border-bottom: 1px solid var(--md-sys-color-outline-variant); margin: 0 16px 10px 16px;">
+                        <button class="khata-tab active" data-filter="all"
+                            style="padding: 5px 12px; font-size: 12px;">All</button>
+                        <button class="khata-tab" data-filter="customer"
+                            style="padding: 5px 12px; font-size: 12px;">Customers</button>
+                        <button class="khata-tab" data-filter="supplier"
+                            style="padding: 5px 12px; font-size: 12px;">Suppliers</button>
+                    </div>
+
+                    <!-- Parties List -->
+                    <div id="khata-parties-list" class="parties-list" style="padding: 0 16px; padding-bottom: 80px;">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="view-settings" class="view">
+                <div class="category-settings-header">
+                    <h3 id="settings-title">Settings</h3>
+                    <button id="btn-add-category-header" style="display: none;">
+                        <span class="material-icons-round">add</span>
+                    </button>
+                </div>
+
+                <!-- Settings Home List -->
+                <div id="settings-home">
+                    <div class="settings-list">
+                        <button type="button" class="settings-list-item" data-settings-section="category">
+                            <div class="settings-list-icon">
+                                <span class="material-icons-round">category</span>
+                            </div>
+                            <div class="settings-list-content">
+                                <h3>Category Settings</h3>
+                                <p>Manage product categories</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="settings-list-item" data-settings-section="bill">
+                            <div class="settings-list-icon">
+                                <span class="material-icons-round">receipt_long</span>
+                            </div>
+                            <div class="settings-list-content">
+                                <h3>Bill Settings</h3>
+                                <p>Configure billing options</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="settings-list-item" data-settings-section="stock">
+                            <div class="settings-list-icon">
+                                <span class="material-icons-round">inventory_2</span>
+                            </div>
+                            <div class="settings-list-content">
+                                <h3>Stock Settings</h3>
+                                <p>Manage inventory behaviour</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="settings-list-item" data-settings-section="services">
+                            <div class="settings-list-icon">
+                                <span class="material-icons-round">design_services</span>
+                            </div>
+                            <div class="settings-list-content">
+                                <h3>Tailoring Services</h3>
+                                <p>Manage default services and prices</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="settings-list-item" data-settings-section="backup">
+                            <div class="settings-list-icon">
+                                <span class="material-icons-round">cloud_upload</span>
+                            </div>
+                            <div class="settings-list-content">
+                                <h3>Backup Settings</h3>
+                                <p>Backup and restore data</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Settings Panel -->
+                <div id="settings-category-panel" class="settings-panel" style="display: none;">
+                    <div class="search-container" style="margin-top: 12px; margin-bottom: 8px;">
+                        <span class="material-icons-round search-icon">search</span>
+                        <input type="text" id="category-search-input" placeholder="Search categories..."
+                            autocomplete="off">
+                    </div>
+                    <div class="inventory-list" id="categories-list">
+                        <!-- Categories injected here -->
+                    </div>
+                </div>
+
+                <!-- Services Settings Panel -->
+                <div id="settings-services-panel" class="settings-panel" style="display: none; flex-direction: column;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--md-sys-color-surface); z-index: 10; border-bottom: 1px solid var(--md-sys-color-outline-variant); margin: 0 -16px;">
+                        <h4 style="margin: 0; font-size: 16px;">Pre-defined Services</h4>
+                        <button class="btn-primary" onclick="window.addServiceCatalogItem()"
+                            style="padding: 6px 12px; border-radius: 8px; font-size: 14px;">
+                            <span class="material-icons-round"
+                                style="font-size: 16px; vertical-align: middle;">add</span> Add New
+                        </button>
+                    </div>
+                    <!-- SEARCH BAR ADDED HERE -->
+                    <div class="search-container" style="margin-top: 12px; margin-bottom: 8px; flex-shrink: 0;">
+                        <span class="material-icons-round search-icon">search</span>
+                        <input type="text" id="catalog-search-input" placeholder="Search pre-defined services..."
+                            autocomplete="off" oninput="window.renderServiceCatalog(this.value)">
+                    </div>
+                    <div id="service-catalog-list"
+                        style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-bottom: 40px;">
+                        <!-- Catalog items injected here -->
+                    </div>
+                </div>
+
+                <!-- Bill Settings Panel -->
+                <div id="settings-bill-panel" class="settings-panel" style="display: none;">
+                    <!-- Bill Settings Home -->
+                    <div id="bill-settings-home">
+                        <div class="settings-list">
+                            <button type="button" class="settings-list-item" id="btn-nav-bill-chips"
+                                style="width: 100%; text-align: left; background: none; border: none; padding: 0; cursor: pointer;">
+                                <div class="settings-list-item-content"
+                                    style="display: flex; align-items: center; padding: 16px; gap: 16px; background: var(--md-sys-color-surface); border-radius: 12px; margin-bottom: 8px;">
+                                    <div class="settings-list-icon"
+                                        style="background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                        <span class="material-icons-round">straighten</span>
+                                    </div>
+                                    <div class="settings-list-content" style="flex: 1;">
+                                        <h3 style="font-size: 15px; margin: 0; color: var(--md-sys-color-on-surface);">
+                                            Meter/CM Shortcuts</h3>
+                                        <p
+                                            style="font-size: 12px; margin: 4px 0 0 0; color: var(--md-sys-color-on-surface-variant);">
+                                            Add or remove quick chips for billing</p>
+                                    </div>
+                                    <span class="material-icons-round"
+                                        style="color: var(--md-sys-color-on-surface-variant);">chevron_right</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Meter/CM Shortcuts Sub-panel -->
+                    <div id="settings-bill-chips-panel" style="display: none;">
+                        <button type="button" id="btn-back-bill-settings" class="btn-text"
+                            style="display: flex; align-items: center; gap: 4px; margin-bottom: 16px; padding: 8px 0; border: none; background: none; color: var(--md-sys-color-primary); cursor: pointer; font-weight: 500;">
+                            <span class="material-icons-round">arrow_back</span> Back to Bill Settings
+                        </button>
+
+                        <div class="settings-section md-form"
+                            style="background: var(--md-sys-color-surface-variant); padding: 16px; border-radius: var(--border-radius-medium);">
+                            <h4 style="margin-top: 0;">Configure Shortcuts</h4>
+                            <div style="display: flex; gap: 8px; align-items: flex-end; margin-bottom: 16px;">
+                                <div class="form-group" style="flex: 1.5; margin-bottom: 0;">
+                                    <label>New Shortcut</label>
+                                    <input type="number" id="settings-new-chip-val" placeholder="Ex. 85 or 1.25" step="any">
+                                </div>
+                                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                                    <label>Unit</label>
+                                    <select id="settings-new-chip-unit" style="height: 48px; border-radius: 12px;">
+                                        <option value="cm">cm</option>
+                                        <option value="m">m</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="btn-add-bill-chip" class="btn-primary"
+                                    style="padding: 0 16px; height: 48px;">Add</button>
+                            </div>
+
+                            <label>Active Shortcuts</label>
+                            <div id="settings-chips-list"
+                                style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; min-height: 40px; align-items: center;">
+                                <!-- Managed via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Settings Panel -->
+                <div id="settings-stock-panel" class="settings-panel" style="display: none;">
+                    <p style="font-size: 14px; color: var(--md-sys-color-on-surface-variant);">
+                        Stock settings will appear here. Manage inventory behaviour and thresholds.
+                    </p>
+                </div>
+
+                <!-- Backup Settings Panel -->
+                <div id="settings-backup-panel" class="settings-panel" style="display: none;">
+                    <div style="margin-bottom: 24px;">
+                        <h3
+                            style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--md-sys-color-on-surface);">
+                            Export Data</h3>
+                        <p style="font-size: 13px; color: var(--md-sys-color-on-surface-variant); margin-bottom: 12px;">
+                            Download all inventory and category data as a JSON file for backup purposes.</p>
+                        <button type="button" id="btn-export-data" class="btn-primary" style="padding: 0 24px;">
+                            <span class="material-icons-round"
+                                style="font-size: 18px; margin-right: 8px;">download</span> Export Data
+                        </button>
+                    </div>
+
+                    <div
+                        style="margin-bottom: 24px; padding-top: 20px; border-top: 1px solid var(--md-sys-color-outline-variant);">
+                        <h3
+                            style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--md-sys-color-on-surface);">
+                            Import Data</h3>
+                        <p style="font-size: 13px; color: var(--md-sys-color-on-surface-variant); margin-bottom: 12px;">
+                            Restore your shop data from a previously exported backup file. This will replace current
+                            data.</p>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="file" id="import-data-input" accept=".json" style="display: none;">
+                            <button type="button" id="btn-import-data" class="btn-primary" style="padding: 0 24px;">
+                                <span class="material-icons-round"
+                                    style="font-size: 18px; margin-right: 8px;">upload</span> Import Backup
+                            </button>
+                            <span
+                                style="font-size: 12px; color: var(--md-sys-color-on-surface-variant); align-self: center;">or
+                                select .json file</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SALES HISTORY & CUSTOMER PROFILES VIEW -->
+            <section id="view-history" class="view no-scroll">
+                <div class="header-tabs"
+                    style="background: var(--md-sys-color-surface); border-bottom: 1px solid var(--md-sys-color-outline-variant); padding: 8px 16px 0 16px; position: sticky; top: 0; z-index: 10;">
+                    <div
+                        style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px;">
+                        <div id="history-sync-indicator"
+                            style="font-size: 11px; color: var(--md-sys-color-primary); font-weight: 700; background: var(--md-sys-color-primary-container); padding: 4px 10px; border-radius: 20px;">
+                            LIVE SYNC</div>
+                    </div>
+                    <div class="tab-switch-container" style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <button class="tab-btn active" id="tab-invoices" onclick="window.switchHistoryTab('invoices')">
+                            <span class="material-icons-round">receipt</span>
+                            Invoices
+                        </button>
+                        <button class="tab-btn" id="tab-customers" onclick="window.switchHistoryTab('customers')">
+                            <span class="material-icons-round">people</span>
+                            Customers
+                        </button>
+                    </div>
+                </div>
+
+                <div class="history-content-scroll"
+                    style="height: calc(100vh - 180px); overflow-y: auto; padding: 16px;">
+                    <!-- Statistics Card -->
+                    <div id="history-stats-container"
+                        style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 16px; margin-bottom: 4px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
+                        <!-- Stats will be injected here: Daily, Monthly, Yearly -->
+                    </div>
+
+                    <!-- Search & Filters -->
+                    <div class="search-filter-bar" style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
+                        <div class="search-input-wrapper" style="position: relative; flex: 1;">
+                            <span class="material-icons-round"
+                                style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--md-sys-color-outline); font-size: 20px;">search</span>
+                            <input type="text" id="history-search-input" placeholder="Search invoices or customers..."
+                                style="width: 100%; height: 48px; border-radius: 24px; border: 1.5px solid var(--md-sys-color-outline-variant); padding: 0 16px 0 48px; font-size: 14px; background: white;"
+                                oninput="window.filterHistoryList()">
+                        </div>
+                        <button class="btn-icon-only" onclick="window.showHistoryFilterSheet()"
+                            style="width: 48px; height: 48px; background: var(--md-sys-color-surface-variant); border-radius: 24px; color: var(--md-sys-color-on-surface-variant); border: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;">
+                            <span class="material-icons-round" style="font-size: 22px;">filter_list</span>
+                        </button>
+                    </div>
+
+                    <!-- Lists -->
+                    <div id="history-invoice-list">
+                        <!-- Injected via JS -->
+                    </div>
+                    <div id="history-customer-list" style="display: none;">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <div style="height: 100px;"></div> <!-- Spacer -->
+                </div>
+            </section>
+
+            <!-- History Filter Popover -->
+            <div id="history-filter-sheet-overlay" class="filter-popover-overlay" onclick="if(event.target === this) window.hideHistoryFilterSheet()">
+                <div class="filter-popover-box" id="history-filter-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0; font-size: 16px;">Filter History</h3>
+                        <button class="btn-icon-only" onclick="window.hideHistoryFilterSheet()"
+                            style="width: 32px; height: 32px; background: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface-variant); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                            <span class="material-icons-round" style="font-size: 18px;">close</span>
+                        </button>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="font-weight: 600; font-size: 13px; margin-bottom: 8px; display: block; color: var(--md-sys-color-on-surface-variant);">Time Range</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="history-date-filters">
+                            <button type="button" class="filter-chip active" data-filter="all" onclick="window.setHistoryDateFilter('all')">All Time</button>
+                            <button type="button" class="filter-chip" data-filter="1d" onclick="window.setHistoryDateFilter('1d')">1 Day</button>
+                            <button type="button" class="filter-chip" data-filter="7d" onclick="window.setHistoryDateFilter('7d')">7 Days</button>
+                            <button type="button" class="filter-chip" data-filter="15d" onclick="window.setHistoryDateFilter('15d')">15 Days</button>
+                            <button type="button" class="filter-chip" data-filter="3m" onclick="window.setHistoryDateFilter('3m')">3 Months</button>
+                            <button type="button" class="filter-chip" data-filter="6m" onclick="window.setHistoryDateFilter('6m')">6 Months</button>
+                            <button type="button" class="filter-chip" data-filter="12m" onclick="window.setHistoryDateFilter('12m')">1 Year</button>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" onclick="window.hideHistoryFilterSheet()"
+                        style="width: 100%; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; background: var(--md-sys-color-primary); color: white; border: none; cursor: pointer;">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- INVOICE DETAILS MODAL -->
+            <div id="invoice-details-modal" class="modal">
+                <div class="modal-content modal-full">
+                    <div class="modal-header">
+                        <button class="btn-icon" onclick="window.closeModal('invoice-details-modal')"><span
+                                class="material-icons-round">arrow_back</span></button>
+                        <h2 id="idm-invoice-id">Invoice Details</h2>
+                        <div id="idm-type-badge"
+                            style="font-size: 10px; font-weight: 800; background: #eee; padding: 4px 8px; border-radius: 8px;">
+                            QUICK</div>
+                    </div>
+                    <div class="modal-body" style="background: #f8f9fa;">
+                        <div id="idm-content"
+                            style="display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px;">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                    <div class="modal-footer"
+                        style="padding: 16px; background: white; border-top: 1px solid #eee; display: flex; gap: 10px;">
+                        <button class="btn-primary"
+                            style="flex: 1; border-radius: 14px; background: #25d366; border: none; display: flex; align-items: center; justify-content: center; gap: 8px;"
+                            onclick="window.shareInvoiceWhatsApp()">
+                            <span class="material-icons-round">share</span> Share on WhatsApp
+                        </button>
+                        <button class="btn-secondary" style="flex: 0.5; border-radius: 14px; color: #666;"
+                            id="idm-edit-btn">Edit Info</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER DETAILS MODAL -->
+            <div id="customer-details-modal" class="modal">
+                <div class="modal-content modal-full">
+                    <div class="modal-header">
+                        <button class="btn-icon" onclick="window.closeModal('customer-details-modal')"><span
+                                class="material-icons-round">arrow_back</span></button>
+                        <h2 id="cdm-name">Customer Profile</h2>
+                        <button class="btn-icon" id="cdm-edit-profile-btn"><span
+                                class="material-icons-round">edit</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="cdm-info-section"
+                            style="padding: 20px; background: white; border-bottom: 1px solid #eee; margin-bottom: 12px;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div style="width: 60px; height: 60px; border-radius: 30px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800;"
+                                    id="cdm-initials">JS</div>
+                                <div>
+                                    <div style="font-size: 18px; font-weight: 900;" id="cdm-full-name">John Smith</div>
+                                    <div style="font-size: 14px; color: #666;" id="cdm-phone">+91 9876543210</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 0 16px;">
+                            <h3
+                                style="font-size: 14px; font-weight: 800; color: #888; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                Billing History</h3>
+                            <div id="cdm-history-list">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Settings Modal -->
+            <div id="category-settings-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Category Settings</h2>
+                        <button id="close-cat-settings-modal" class="btn-icon-only"><span
+                                class="material-icons-round">close</span></button>
+                    </div>
+                    <form id="category-settings-form" class="md-form category-form-grid">
+                        <input type="hidden" id="settings-category-id">
+
+                        <div class="form-group">
+                            <label>Category Name</label>
+                            <input type="text" id="settings-category-name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Default Unit</label>
+                            <select id="settings-unit" required></select>
+                        </div>
+
+                        <div class="form-group" id="settings-mpr-group">
+                            <label id="settings-mpr-label">Default Meters per Roll (Thaan)</label>
+                            <input type="number" id="settings-mpr" min="0" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Minimum Stock Alert</label>
+                            <input type="number" id="settings-min-stock" min="0" placeholder="e.g. 5">
+                        </div>
+
+                        <!-- Price Lock Toggle -->
+                        <div class="form-group"
+                            style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">All Items Same Price?</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settings-price-locked">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Prices (shown when locked) -->
+                        <div id="settings-global-prices-group" style="display: none; grid-column: 1 / -1; gap: 12px;">
+                            <div class="form-group">
+                                <label>Retail Price (₹)</label>
+                                <input type="number" id="settings-global-retail" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label>Wholesale Price (₹)</label>
+                                <input type="number" id="settings-global-wholesale" min="0" step="any">
+                            </div>
+                        </div>
+
+                        <!-- Prices (shown when unlocked) -->
+                        <div id="settings-standard-prices-group" style="grid-column: 1 / -1; gap: 12px;">
+                            <div class="form-group">
+                                <label>Retail Price (₹)</label>
+                                <input type="number" id="settings-price" min="0" step="any">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Wholesale Price (₹)</label>
+                                <input type="number" id="settings-wholesale-price" min="0" step="any">
+                            </div>
+                        </div>
+
+                        <!-- Variant Support Toggle -->
+                        <div class="form-group"
+                            style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">Support Variants (Shades)?</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settings-has-variants">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Multi-Unit Control Toggle -->
+                        <div class="form-group"
+                            style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">Multi-Unit (Dozen/Piece)?</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settings-multi-unit">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Multi-Unit Prices -->
+                        <div id="settings-multi-unit-group"
+                            style="display: none; gap: 12px; margin-top: 8px; grid-column: 1 / -1;">
+                            <div class="form-group">
+                                <label>Dozen Price (₹)</label>
+                                <input type="number" id="settings-dozen-price" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label>Piece Price (₹)</label>
+                                <input type="number" id="settings-piece-price" min="0" step="any">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; margin-top: 24px; grid-column: 1 / -1;">
+                            <button type="submit" class="btn-primary" style="flex: 1;">Save Settings</button>
+                            <button type="button" id="btn-delete-category" class="btn-danger" style="flex: 1;">Delete
+                                Category</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Add Category Modal -->
+            <div id="add-category-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Add Category</h2>
+                        <button id="close-add-cat-modal" type="button" class="btn-icon-only"><span
+                                class="material-icons-round">close</span></button>
+                    </div>
+                    <form id="add-category-modal-form" class="md-form category-form-grid">
+                        <div class="form-group">
+                            <label>Category Name</label>
+                            <input type="text" id="add-modal-category-name" required autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Default Unit</label>
+                            <select id="add-modal-unit" required></select>
+                        </div>
+
+                        <div class="form-group" id="add-modal-mpr-group">
+                            <label id="add-modal-mpr-label">Default Meters per Roll (Thaan)</label>
+                            <input type="number" id="settings-mpr" min="0" step="0.01" value="20">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Minimum Stock Alert</label>
+                            <input type="number" id="add-modal-min-stock" min="0" value="5" placeholder="e.g. 5">
+                        </div>
+
+                        <!-- Price Lock Toggle -->
+                        <div class="form-group category-price-lock-toggle"
+                            style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">All Items Same Price?</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="add-modal-price-locked">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Prices (shown when locked) -->
+                        <div id="add-modal-global-price-group"
+                            style="display: none; flex-direction: column; gap: 16px;">
+                            <div class="form-group">
+                                <label>Retail Price (₹)</label>
+                                <input type="number" id="add-modal-global-retail" min="0" step="any" value="0">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Wholesale Price (₹)</label>
+                                <input type="number" id="add-modal-global-wholesale" min="0" step="any" value="0">
+                            </div>
+                        </div>
+
+                        <!-- Prices (shown when not locked) -->
+                        <div id="add-modal-standard-prices-group">
+                            <div class="form-group">
+                                <label>Retail Price (₹)</label>
+                                <input type="number" id="add-modal-price" min="0" step="any" value="0">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Wholesale Price (₹)</label>
+                                <input type="number" id="add-modal-wholesale-price" min="0" step="any" value="0">
+                            </div>
+                        </div>
+
+                        <!-- Variant Support Toggle -->
+                        <div class="form-group"
+                            style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">Support Variants (Shades)?</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="add-modal-has-variants">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Multi-Unit Control Toggle -->
+                        <div class="form-group"
+                            style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">Multi-Unit (Dozen/Piece)?</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="add-modal-multi-unit">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Multi-Unit Prices -->
+                        <div id="add-modal-multi-unit-group"
+                            style="display: none; gap: 12px; margin-top: 8px; grid-column: 1 / -1;">
+                            <div class="form-group">
+                                <label>Dozen Price (₹)</label>
+                                <input type="number" id="add-modal-dozen-price" min="0" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label>Piece Price (₹)</label>
+                                <input type="number" id="add-modal-piece-price" min="0" step="any">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; margin-top: 24px; grid-column: 1 / -1;">
+                            <button type="submit" class="btn-primary" style="flex: 1;">Add Category</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bulk Price Edit Dialog (Modal) -->
+            <div id="bulk-price-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Set Category Price</h2>
+                        <button id="close-bulk-modal" class="btn-icon-only"><span
+                                class="material-icons-round">close</span></button>
+                    </div>
+                    <form id="bulk-price-form" class="md-form">
+                        <p style="color:var(--md-sys-color-on-surface-variant); font-size:14px; margin-bottom: 8px;">
+                            Updating prices for category: <strong id="bulk-category-name"
+                                style="color:var(--md-sys-color-on-surface);"></strong>
+                        </p>
+                        <input type="hidden" id="bulk-category-id">
+                        <div class="form-group">
+                            <label>New Wholesale Price (₹)</label>
+                            <input type="number" id="bulk-wholesale-price" required min="0" step="any">
+                        </div>
+                        <div class="form-group">
+                            <label>New Retail Price (₹)</label>
+                            <input type="number" id="bulk-retail-price" required min="0" step="any">
+                        </div>
+                        <button type="submit" class="btn-primary">Apply to All Items</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit Item Dialog (Modal) -->
+            <div id="edit-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Edit Item</h2>
+                        <button id="close-modal" class="btn-icon-only"><span
+                                class="material-icons-round">close</span></button>
+                    </div>
+                    <form id="edit-item-form" class="md-form">
+                        <input type="hidden" id="edit-id">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="edit-category" required>
+                                <!-- Options injected here via JS -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" id="edit-item-name">
+                        </div>
+                        <div class="form-group">
+                            <label>Item Code</label>
+                            <input type="text" id="edit-id-code">
+                        </div>
+                        <div class="form-group color-picker-group" id="edit-color-override-group">
+                            <label>Color Override</label>
+                            <div class="compact-color-row">
+                                <input type="color" id="edit-hex" value="#FF0000"
+                                    onchange="document.getElementById('edit-hex-input-text').value = this.value">
+                                <input type="text" id="edit-hex-input-text" placeholder="#FF0000" maxlength="7"
+                                    autocomplete="off" value="#FF0000"
+                                    onchange="document.getElementById('edit-hex').value = this.value">
+                                <label title="Extract from Image">
+                                    <input type="file" id="edit-color-extract-upload" accept="image/*"
+                                        style="display: none;"
+                                        onchange="window.handleMainColorImageUpload(event, 'edit')">
+                                    <span class="material-icons-round">image</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Integrated Chart Preview for Main Color (Edit) -->
+                        <div id="edit-color-chart-preview-container"
+                            style="display: none; flex-direction: column; gap: 12px; margin-top: 4px; margin-bottom: 16px;">
+                            <div
+                                style="position: relative; width: 100%; max-height: 250px; overflow: hidden; border-radius: 12px; border: 1px solid var(--md-sys-color-outline); background-color: #000; display: flex; align-items: center; justify-content: center;">
+                                <canvas id="edit-color-chart-canvas"
+                                    style="max-width: 100%; max-height: 250px; cursor: crosshair; object-fit: contain;"></canvas>
+                                <div
+                                    style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+                                    Tap to pick color
+                                </div>
+                                <button type="button" class="btn-icon-tiny"
+                                    style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff;"
+                                    onclick="document.getElementById('edit-color-chart-preview-container').style.display='none'">
+                                    <span class="material-icons-round">close</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group"
+                            style="flex-direction: row; justify-content: space-between; align-items: center; background-color: var(--md-sys-color-surface-variant); padding: 12px 16px; border-radius: var(--border-radius-small);">
+                            <label style="margin: 0;">Enable Item Photo</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="edit-photo-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-group product-gallery-group" id="edit-photo-group" style="display: none;">
+                            <label style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Product Gallery (Max 6)</span>
+                                <span id="gallery-count" style="font-size: 12px; opacity: 0.7;">0/6</span>
+                            </label>
+
+                            <!-- Gallery Grid -->
+                            <div id="edit-gallery-grid" class="gallery-grid">
+                                <!-- Thumbnails injected via JS -->
+                            </div>
+
+                            <!-- Upload Button for Gallery -->
+                            <div class="gallery-upload-area">
+                                <input type="file" id="edit-photo-gallery" accept="image/*" multiple
+                                    style="display: none;">
+                                <button type="button" id="btn-add-gallery-photo" class="btn-secondary"
+                                    style="width: 100%; margin-top: 12px;">
+                                    <span class="material-icons-round"
+                                        style="font-size: 18px; margin-right: 8px;">add_a_photo</span>
+                                    Add/Manage Photos
+                                </button>
+                                <p
+                                    style="font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 6px; text-align: center;">
+                                    Max 6 photos. Select any photo to set as the Dashboard Icon.
+                                </p>
+                            </div>
+
+                            <!-- HIDDEN fields kept for internal logic -->
+                            <input type="file" id="edit-photo" accept="image/*" style="display: none;">
+                        </div>
+
+                        <!-- Standard Fields (hidden for variant categories) -->
+                        <div id="edit-standard-fields">
+                            <div id="edit-stock-roll-group" style="display: flex; gap: 16px; margin-bottom: 20px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label id="edit-rolls-label">No. of Rolls</label>
+                                    <input type="number" id="edit-rolls" min="0" step="1">
+                                </div>
+                                <div class="form-group" style="flex: 1;" id="edit-extra-meters-group">
+                                    <label id="edit-extra-label">Extra Meters</label>
+                                    <input type="number" id="edit-extra-meters" min="0" step="0.01">
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 16px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Retail Price (₹)</label>
+                                    <input type="number" id="edit-retail-price" min="0" step="any">
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Min Stock Alert</label>
+                                    <input type="number" id="edit-min-stock" min="0">
+                                </div>
+                            </div>
+
+                            <!-- Multi-Unit Prices (Item Level) -->
+                            <div id="edit-multi-unit-group" style="display: none; gap: 16px; margin-top: 20px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Dozen Price (₹)</label>
+                                    <input type="number" id="edit-dozen-price" min="0" step="any">
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Piece Price (₹)</label>
+                                    <input type="number" id="edit-piece-price" min="0" step="any">
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Variant/Shades Container (shown for variant categories) -->
+                        <div id="edit-variant-shades-container" style="display: none;">
+                            <label
+                                style="font-size: 14px; color: var(--md-sys-color-on-surface-variant); font-weight: 500; margin-bottom: 8px; display: block;">Edit
+                                Shades/Variants</label>
+                            <div class="shade-list-header">
+                                <span class="header-label name">Name / Shade</span>
+                                <span class="header-label qty">Quantity</span>
+                                <span class="header-label actions">Actions</span>
+                            </div>
+                            <div id="edit-shades-list"></div>
+                            <button type="button" id="edit-add-shade-row-btn" class="btn-secondary"
+                                style="margin-top: 8px;">+ Add Shade</button>
+                        </div>
+
+                        <input type="hidden" id="edit-stock">
+                        <input type="hidden" id="edit-unit">
+                        <input type="hidden" id="edit-wholesale-price">
+                        <input type="hidden" id="edit-meters-per-roll">
+                        <button type="submit" class="btn-primary">Update Item</button>
+                        <button type="button" id="btn-delete-item" class="btn-danger md-mt-16">Delete Item</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Shade Details Modal - For Adding/Editing Shades -->
+            <div id="shade-details-modal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <!-- Fixed Header -->
+                    <div class="modal-header">
+                        <h2>Add Shade</h2>
+                        <button id="close-shade-modal" class="btn-icon-only"><span
+                                class="material-icons-round">close</span></button>
+                    </div>
+
+                    <!-- Scrollable Content Area -->
+                    <div class="modal-scroll-area">
+                        <form id="shade-details-form" class="shade-modal-form">
+
+                            <!-- Add Shade Photo Toggle -->
+                            <div class="form-group">
+                                <label
+                                    style="display: flex; align-items: center; gap: 12px; font-weight: 500; margin-bottom: 12px;">
+                                    <input type="checkbox" id="shade-image-toggle"
+                                        style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span>Add Shade Photo?</span>
+                                </label>
+                            </div>
+
+                            <!-- Shade Photo Gallery (Max 3) -->
+                            <div id="shade-photo-group" class="form-group product-gallery-group"
+                                style="display: none; border-top: 1px dashed var(--md-sys-color-outline-variant); padding-top: 16px; margin-top: 8px;">
+                                <label
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <span style="font-weight: 600; font-size: 14px;">Shade Gallery (Max 3)</span>
+                                    <span id="shade-gallery-count"
+                                        style="font-size: 11px; opacity: 0.7; font-family: monospace;">0/3</span>
+                                </label>
+
+                                <div id="shade-gallery-grid" class="gallery-grid"
+                                    style="min-height: 100px; background: var(--md-sys-color-surface-container-lowest); border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);">
+                                    <!-- Thumbnails injected via JS -->
+                                </div>
+
+                                <div class="gallery-upload-area">
+                                    <input type="file" id="shade-photo-gallery-input" accept="image/*" multiple
+                                        style="display: none;">
+                                    <button type="button" id="btn-add-shade-gallery-photo" class="btn-secondary"
+                                        style="width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                        <span class="material-icons-round" style="font-size: 20px;">add_a_photo</span>
+                                        <span>Add Photo</span>
+                                    </button>
+                                    <p
+                                        style="font-size: 10px; color: var(--md-sys-color-on-surface-variant); margin-top: 8px; text-align: center;">
+                                        Select any photo to set as the Shade Icon.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Shade Name -->
+                            <div class="form-group">
+                                <label>Shade Name</label>
+                                <input type="text" id="shade-name" placeholder="e.g., Deep Red" required
+                                    autocomplete="off">
+                            </div>
+
+                            <!-- Unified Color Selection Section -->
+                            <div class="form-group">
+                                <label>Shade Color</label>
+                                <div class="compact-color-row">
+                                    <input type="color" id="shade-color-picker" value="#FF0000">
+                                    <input type="text" id="shade-hex-input" placeholder="#FFFFFF" maxlength="7"
+                                        autocomplete="off">
+                                    <button type="button" id="btn-shade-eyedropper" title="Pick Color from Screen">
+                                        <span class="material-icons-round">colorize</span>
+                                    </button>
+                                    <label title="Extract from Image">
+                                        <input type="file" id="shade-chart-upload-launcher" accept="image/*"
+                                            style="display: none;">
+                                        <span class="material-icons-round">image</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Integrated Chart & Extraction Section (Contextual) -->
+                            <div id="shade-integrated-extraction"
+                                style="display: flex; flex-direction: column; gap: 12px; margin-top: 4px;">
+                                <!-- Image Upload Area (Initial - usually hidden if launcher used) -->
+                                <div style="display: none; border: 2px dashed var(--md-sys-color-outline); border-radius: 8px; padding: 16px; text-align: center; cursor: pointer;"
+                                    id="shade-color-upload-area">
+                                    <input type="file" id="shade-chart-upload" accept="image/*" style="display: none;">
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                        <span class="material-icons-round"
+                                            style="font-size: 32px; color: var(--md-sys-color-primary);">image</span>
+                                        <span
+                                            style="color: var(--md-sys-color-on-surface-variant); font-size: 13px;">Upload
+                                            color chart image</span>
+                                    </div>
+                                </div>
+
+                                <!-- Interactive Chart Preview -->
+                                <div id="shade-chart-preview-container"
+                                    style="display: none; flex-direction: column; gap: 12px;">
+                                    <div
+                                        style="position: relative; width: 100%; max-height: 250px; overflow: hidden; border-radius: 12px; border: 1px solid var(--md-sys-color-outline); background-color: #000; display: flex; align-items: center; justify-content: center;">
+                                        <canvas id="shade-chart-canvas"
+                                            style="max-width: 100%; max-height: 250px; cursor: crosshair; object-fit: contain;"></canvas>
+                                        <div
+                                            style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+                                            Tap image to pick color</div>
+                                    </div>
+
+                                    <!-- Manual Tooling -->
+                                    <div
+                                        style="display: flex; gap: 8px; align-items: center; background-color: var(--md-sys-color-surface-container-high); padding: 10px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);">
+                                        <div id="shade-manual-pick-preview"
+                                            style="width: 36px; height: 36px; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--md-sys-color-outline); background-color: #FF0000;">
+                                        </div>
+                                        <div style="flex: 1; display:flex; flex-direction: column;">
+                                            <span id="shade-manual-pick-hex"
+                                                style="font-size: 14px; font-family: monospace; font-weight: 700;">#FF0000</span>
+                                        </div>
+                                        <button type="button" id="btn-shade-add-manual"
+                                            style="background-color: var(--md-sys-color-secondary); color: var(--md-sys-color-on-secondary); border: none; border-radius: 8px; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                            <span class="material-icons-round" style="font-size: 18px;">add</span>
+                                            Add
+                                        </button>
+                                    </div>
+
+                                    <button type="button" id="btn-shade-image-reset"
+                                        style="font-size: 12px; color: var(--md-sys-color-primary); background: none; border: none; cursor: pointer; text-decoration: underline; width: fit-content; align-self: center; font-weight: 500;">Change
+                                        Image</button>
+                                </div>
+
+                                <div id="shade-extracted-colors"
+                                    style="display: none; background-color: var(--md-sys-color-surface-container-low); padding: 16px; border-radius: 16px; margin-top: 12px; border: 1px solid var(--md-sys-color-outline-variant);">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px;">
+                                        <h4 id="shade-selection-title"
+                                            style="margin: 0; font-size: 13px; font-weight: 700; color: var(--md-sys-color-primary);">
+                                            Selected Shades:</h4>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button type="button" id="btn-shade-clear-all"
+                                                style="font-size: 11px; padding: 4px 10px; border: 1px solid var(--md-sys-color-outline); border-radius: 6px; background: none; color: var(--md-sys-color-on-surface-variant); cursor: pointer; font-weight: 500;">Clear
+                                                All</button>
+                                        </div>
+                                    </div>
+                                    <div id="shade-color-list"
+                                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 12px;">
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Stock Quantity & Item Code Grid (2-Column) -->
+                            <div class="shade-grid">
+                                <div class="form-group">
+                                    <label>Item Code</label>
+                                    <input type="text" id="shade-color-id" placeholder="Auto-generated"
+                                        autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label>Stock Quantity</label>
+                                    <input type="number" id="shade-stock" placeholder="0" min="0" step="0.01" value="0"
+                                        required>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <!-- Fixed Footer -->
+                    <div class="modal-footer">
+                        <button type="button" id="btn-shade-cancel" class="btn-secondary">Cancel</button>
+                        <button type="submit" id="btn-shade-save" form="shade-details-form" class="btn-primary">Save
+                            Shade</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full-Screen Photo Viewer Modal -->
+            <div id="photo-viewer-modal" class="modal">
+                <div class="photo-viewer-content">
+                    <button id="close-viewer-modal" class="btn-icon-only close-viewer">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 16px;">
+                        <div id="viewer-color-swatch" style="display: none;"></div>
+                        <img id="viewer-image" src="" alt="Item Photo">
+                    </div>
+                    <div class="viewer-info-box">
+                        <div id="viewer-item-details"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Snackbar for notifications -->
+            <div id="snackbar">Item saved successfully.</div>
+        </main>
+
+        <div id="khata-party-ledger" class="khata-ledger-panel" style="display: none;">
+            <header class="top-app-bar" style="background: var(--md-sys-color-surface);">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="btn-icon-only" onclick="window.closePartyLedger()">
+                        <span class="material-icons-round">arrow_back</span>
+                    </button>
+                    <div id="ledger-party-icon" class="party-avatar"
+                        style="width: 36px; height: 36px; margin: 0; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-size: 16px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <h1 id="ledger-party-name" style="font-size: 16px; margin: 0;">Party Name</h1>
+                        <p id="ledger-party-phone"
+                            style="font-size: 12px; margin: 0; color: var(--md-sys-color-on-surface-variant);"></p>
+                    </div>
+                    <button class="btn-icon-only" id="btn-edit-party">
+                        <span class="material-icons-round">more_vert</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Ledger Summary -->
+            <div class="ledger-summary"
+                style="padding: 10px 16px 6px; background: white; border-bottom: 1px solid var(--md-sys-color-outline-variant);">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                    <div
+                        style="background: #fff8f8; padding: 8px 10px; border-radius: 10px; border: 1px solid #ffebee; text-align: center;">
+                        <div
+                            style="font-size: 10px; color: #c62828; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">
+                            Total Sale / Bills</div>
+                        <div id="ledger-total-gave" style="font-size: 16px; font-weight: 900; color: #c62828;">₹0.00
+                        </div>
+                    </div>
+                    <div
+                        style="background: #f8fff8; padding: 8px 10px; border-radius: 10px; border: 1px solid #e8f5e9; text-align: center;">
+                        <div
+                            style="font-size: 10px; color: #2e7d32; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">
+                            Total Received</div>
+                        <div id="ledger-total-got" style="font-size: 16px; font-weight: 900; color: #2e7d32;">₹0.00
+                        </div>
+                    </div>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--md-sys-color-surface-container-high); border-radius: 10px;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span class="material-icons-round"
+                            style="color: var(--md-sys-color-on-surface-variant); font-size: 18px;">account_balance_wallet</span>
+                        <span style="font-weight: bold; font-size: 13px; color: var(--md-sys-color-on-surface);">Net
+                            Balance</span>
+                    </div>
+                    <div id="ledger-net-balance" style="font-size: 16px; font-weight: 900;">₹0.00</div>
+                </div>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="ledger-filters"
+                style="padding: 6px 16px; background: white; border-bottom: 1px solid var(--md-sys-color-outline-variant); display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-weight: 700; color: var(--md-sys-color-on-surface); font-size: 13px;"
+                    id="khata-active-filter-text">All Transactions</div>
+                <button class="btn-icon-only" onclick="window.openKhataFilterSheet()"
+                    style="background: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface); width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 8px;">
+                    <span class="material-icons-round" style="font-size: 18px;">filter_list</span>
+                </button>
+            </div>
+
+            <!-- Transaction List (Chat Style) -->
+            <div id="ledger-transactions-list" class="ledger-transactions"
+                style="flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 90px; background: var(--md-sys-color-surface);">
+                <!-- Transactions injected via JS -->
+            </div>
+
+            <!-- Fixed Action Buttons -->
+            <div class="ledger-actions"
+                style="position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 16px; background: var(--md-sys-color-surface); border-top: 1px solid var(--md-sys-color-outline-variant); display: flex; gap: 10px; z-index: 10;">
+                <button class="btn-khata-gave" onclick="window.startNewKhataBill()"
+                    style="flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 11px; color: white; background: #dc3545; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;">
+                    <span class="material-icons-round" style="font-size: 18px;">receipt</span>
+                    ADD NEW BILL
+                </button>
+                <button class="btn-khata-got" onclick="window.openTransactionModal('got')"
+                    style="flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 11px; color: white; background: #28a745; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;">
+                    <span class="material-icons-round" style="font-size: 18px;">account_balance_wallet</span>
+                    ADD RECEIVE AMOUNT
+                </button>
+            </div>
+        </div>
+
+        <!-- Khata Filter Popover -->
+        <div id="khata-filter-sheet-overlay" class="filter-popover-overlay"
+            onclick="if(event.target === this) window.hideKhataFilterSheet()">
+            <div class="filter-popover-box" id="khata-filter-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="margin: 0; font-size: 16px;">Filter Transactions</h3>
+                    <button class="btn-icon-only" onclick="window.hideKhataFilterSheet()"
+                        style="width: 32px; height: 32px; background: var(--md-sys-color-surface-variant); color: var(--md-sys-color-on-surface-variant);">
+                        <span class="material-icons-round" style="font-size: 18px;">close</span>
+                    </button>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label
+                        style="font-weight: 600; font-size: 13px; margin-bottom: 8px; display: block; color: var(--md-sys-color-on-surface-variant);">Time
+                        Range</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="khata-filter-range-group">
+                        <button class="filter-chip active" data-range="all"
+                            style="padding: 6px 12px; font-size: 12px;">All Time</button>
+                        <button class="filter-chip" data-range="10d" style="padding: 6px 12px; font-size: 12px;">10
+                            Days</button>
+                        <button class="filter-chip" data-range="30d" style="padding: 6px 12px; font-size: 12px;">30
+                            Days</button>
+                        <button class="filter-chip" data-range="3m" style="padding: 6px 12px; font-size: 12px;">3
+                            Months</button>
+                        <button class="filter-chip" data-range="6m" style="padding: 6px 12px; font-size: 12px;">6
+                            Months</button>
+                        <button class="filter-chip" data-range="12m" style="padding: 6px 12px; font-size: 12px;">1
+                            Year</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label
+                        style="font-weight: 600; font-size: 13px; margin-bottom: 8px; display: block; color: var(--md-sys-color-on-surface-variant);">Transaction
+                        Type</label>
+                    <div style="display: flex; gap: 6px;" id="khata-filter-type-group">
+                        <button class="filter-chip active" data-type="all"
+                            style="flex: 1; text-align: center; padding: 6px 0; font-size: 12px;">All</button>
+                        <button class="filter-chip" data-type="gave"
+                            style="flex: 1; text-align: center; padding: 6px 0; font-size: 12px;">Bills</button>
+                        <button class="filter-chip" data-type="got"
+                            style="flex: 1; text-align: center; padding: 6px 0; font-size: 12px;">Received</button>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="window.applyKhataFilters()"
+                    style="width: 100%; padding: 10px; font-size: 14px; border-radius: 8px;">Apply Filters</button>
+            </div>
+        </div>
+
+        <!-- Khata Transaction Action Sheet -->
+        <div id="khata-txn-action-sheet-overlay" class="action-sheet-overlay">
+            <div id="khata-txn-action-sheet" class="action-sheet">
+                <div class="action-sheet-handle"></div>
+                <div id="khata-txn-action-title" class="action-sheet-title"
+                    style="font-size: 14px; color: var(--md-sys-color-on-surface-variant);">Transaction Options</div>
+
+                <button class="action-item" id="action-txn-edit">
+                    <span class="material-icons-round">edit</span>
+                    <span>Edit Transaction</span>
+                </button>
+                <button class="action-item delete" id="action-txn-delete">
+                    <span class="material-icons-round">delete_outline</span>
+                    <span>Delete Transaction</span>
+                </button>
+
+                <div style="height: 12px;"></div>
+                <button class="action-item cancel-btn" onclick="window.hideKhataTxnActionSheet()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Khata Party Options Sheet -->
+        <div id="khata-party-options-sheet-overlay" class="action-sheet-overlay"
+            onclick="if(event.target === this) window.hideKhataPartyOptionsSheet()">
+            <div id="khata-party-options-sheet" class="action-sheet">
+                <div class="action-sheet-handle"></div>
+                <div id="khata-party-options-title" class="action-sheet-title"
+                    style="font-size: 14px; color: var(--md-sys-color-on-surface-variant);">Party Options</div>
+
+                <button class="action-item" onclick="window.shareLedgerPDF(activePartyId)">
+                    <span class="material-icons-round" style="color: var(--md-sys-color-primary);">picture_as_pdf</span>
+                    <span>Share / Download PDF Report</span>
+                </button>
+                <button class="action-item" onclick="window.sendWhatsAppReminder(activePartyId)">
+                    <span class="material-icons-round" style="color: #25D366;">chat</span>
+                    <span>Send WhatsApp Reminder</span>
+                </button>
+                <button class="action-item" onclick="window.openActivePartyEditModal()">
+                    <span class="material-icons-round">edit</span>
+                    <span>Edit Party Details</span>
+                </button>
+
+                <div style="height: 12px;"></div>
+                <button class="action-item cancel-btn" onclick="window.hideKhataPartyOptionsSheet()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Khata Party Long Press Sheet (Delete/Multi-Select) -->
+        <div id="khata-party-longpress-sheet-overlay" class="action-sheet-overlay"
+            onclick="if(event.target === this) window.hideKhataPartyLongPressSheet()">
+            <div id="khata-party-longpress-sheet" class="action-sheet">
+                <div class="action-sheet-handle"></div>
+                <div id="khata-party-longpress-title" class="action-sheet-title"
+                    style="font-size: 14px; color: var(--md-sys-color-on-surface-variant);">Party Options</div>
+
+                <button class="action-item" id="action-khata-delete">
+                    <span class="material-icons-round" style="color: var(--md-sys-color-error);">delete_outline</span>
+                    <span>Delete Party</span>
+                </button>
+                <button class="action-item" id="action-khata-select-multi">
+                    <span class="material-icons-round" style="color: var(--md-sys-color-primary);">checklist</span>
+                    <span>Select Multiple</span>
+                </button>
+
+                <div style="height: 12px;"></div>
+                <button class="action-item cancel-btn" onclick="window.hideKhataPartyLongPressSheet()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Party Add/Edit Bottom Sheet (absolute to app-container) -->
+        <div id="khata-party-modal" class="modal slide-up-modal">
+            <div class="modal-content" style="max-width: 400px; padding: 24px; border-radius: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                    <h2 id="party-modal-title"
+                        style="margin: 0; font-size: 20px; color: var(--md-sys-color-on-surface);">Add Party</h2>
+                    <button class="btn-icon-only" onclick="window.closePartyModal()">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+                <input type="hidden" id="party-id" value="">
+
+                <div class="form-group">
+                    <label>Party Name</label>
+                    <input type="text" id="party-name" placeholder="Customer or Supplier Name" required>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Phone Number</label>
+                    <input type="tel" id="party-phone" placeholder="Contact number">
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Party Type</label>
+                    <select id="party-type">
+                        <option value="customer">Customer</option>
+                        <option value="supplier">Supplier</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;" id="initial-balance-group">
+                    <label>Initial Balance (₹)</label>
+                    <input type="number" id="party-balance" placeholder="0" value="0">
+                    <small style="color: var(--md-sys-color-on-surface-variant);">Balance with them before
+                        today.</small>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 24px;">
+                    <div style="display: flex; gap: 12px;">
+                        <button type="button" class="btn-secondary" onclick="window.closePartyModal()"
+                            style="flex: 1;">Cancel</button>
+                        <button type="button" id="btn-save-party" class="btn-primary" style="flex: 1;">Save
+                            Party</button>
+                    </div>
+                    <button type="button" id="btn-delete-party" class="btn-text"
+                        style="color: #dc3545; display: none; padding: 12px; font-size: 14px;">
+                        <span class="material-icons-round"
+                            style="font-size: 18px; vertical-align: middle; margin-right: 6px;">delete_forever</span>
+                        Delete This Party
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="khata-transaction-modal" class="modal">
+            <div class="modal-content" style="max-width: 420px; border-radius: 16px; padding: 24px;">
+                <h2 id="txn-modal-title"
+                    style="margin-top: 0; margin-bottom: 20px; font-size: 20px; text-align: center;">Transaction Detail
+                </h2>
+
+                <!-- Gave / Got Toggle -->
+                <div class="txn-type-toggle" id="txn-type-toggle-container"
+                    style="display: flex; background: var(--md-sys-color-surface-container-high); border-radius: 12px; padding: 4px; margin-bottom: 20px;">
+                    <button type="button" id="toggle-txn-gave"
+                        style="flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; background: transparent; color: var(--md-sys-color-on-surface-variant);">SALE
+                        / BILL</button>
+                    <button type="button" id="toggle-txn-got"
+                        style="flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; background: #28a745; color: white;">PAYMENT</button>
+                </div>
+
+                <input type="hidden" id="txn-type" value="got">
+                <input type="hidden" id="txn-id" value="">
+
+                <!-- GOT SECTION: Payment Method -->
+                <div id="section-txn-got" style="display: block; margin-bottom: 16px;">
+                    <label style="font-weight: 500; font-size: 14px; margin-bottom: 8px; display: block;">Payment
+                        Method</label>
+                    <div style="display: flex; gap: 12px;">
+                        <label
+                            style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; cursor: pointer;">
+                            <input type="radio" name="pay-method" value="Cash" checked> Cash
+                        </label>
+                        <label
+                            style="flex: 1; display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; cursor: pointer;">
+                            <input type="radio" name="pay-method" value="Online"> Online
+                        </label>
+                    </div>
+                </div>
+
+                <div id="txn-items-container" style="display: none; margin-bottom: 16px;">
+                    <div id="txn-items-list"></div>
+                    <button type="button" class="btn-text" onclick="window.addManualTxnItemRow()"
+                        style="margin-top: 8px; color: var(--md-sys-color-primary); display: flex; align-items: center; gap: 4px; padding: 0;">
+                        <span class="material-icons-round" style="font-size: 18px;">add_circle</span> Add Item
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-weight: 500; font-size: 14px; margin-bottom: 8px; display: block;">Total Amount
+                        (₹)</label>
+                    <input type="number" id="txn-amount" step="any" min="0" placeholder="0" required
+                        style="font-size: 24px; font-weight: 900; color: var(--md-sys-color-primary); width: 100%; box-sizing: border-box; text-align: center; border: 2px solid var(--md-sys-color-primary-container); border-radius: 12px; padding: 12px;">
+                </div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label style="font-weight: 500; font-size: 14px; margin-bottom: 8px; display: block;">Notes /
+                        Remarks</label>
+                    <input type="text" id="txn-notes" placeholder="e.g. Received for Bill #101"
+                        style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant);">
+                </div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label style="font-weight: 500; font-size: 14px; margin-bottom: 8px; display: block;">Date</label>
+                    <input type="date" id="txn-date" required
+                        style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant);">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn-secondary" onclick="window.closeTransactionModal()"
+                        style="flex: 1; border-radius: 12px; padding: 12px;">Cancel</button>
+                    <button type="button" id="btn-save-txn" class="btn-primary"
+                        style="flex: 1; border-radius: 12px; padding: 12px; font-weight: bold;">Save
+                        Transaction</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="dashboard">
+                <div class="nav-icon-wrapper">
+                    <span class="material-icons-round">inventory_2</span>
+                </div>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="nav-item" data-target="bill">
+                <div class="nav-icon-wrapper">
+                    <span class="material-icons-round">receipt_long</span>
+                </div>
+                <span class="nav-label">Quick Bill</span>
+            </button>
+            <button class="nav-item" data-target="add">
+                <div class="nav-icon-wrapper">
+                    <span class="material-icons-round">add_circle</span>
+                </div>
+                <span class="nav-label">Add Item</span>
+            </button>
+            <button class="nav-item" data-target="services">
+                <div class="nav-icon-wrapper">
+                    <span class="material-icons-round">design_services</span>
+                </div>
+                <span class="nav-label">Services</span>
+            </button>
+            <button class="nav-item" data-target="khata">
+                <div class="nav-icon-wrapper">
+                    <span class="material-icons-round">menu_book</span>
+                </div>
+                <span class="nav-label">Khata</span>
+            </button>
+        </nav>
+    </div>
+
+
+
+
+    <!-- DASHBOARD QUICK ZOOM OVERLAY -->
+    <div id="quick-zoom-overlay" class="quick-zoom-overlay">
+        <div id="quick-zoom-card" class="quick-zoom-card">
+            <button class="quick-zoom-close" onclick="window.hideQuickZoom()">
+                <span class="material-icons-round">close</span>
+            </button>
+
+            <div id="quick-zoom-image-wrapper" class="quick-zoom-image-container">
+                <button id="btn-quick-prev" class="quick-nav-btn prev" style="display: none;">
+                    <span class="material-icons-round">chevron_left</span>
+                </button>
+                <img id="quick-zoom-image" src="" alt="Item Photo">
+                <button id="btn-quick-next" class="quick-nav-btn next" style="display: none;">
+                    <span class="material-icons-round">chevron_right</span>
+                </button>
+                <div id="quick-photo-indicators" class="photo-indicators"></div>
+            </div>
+
+            <!-- Modern Action Ribbon (Centered Tools) -->
+            <div id="quick-zoom-ribbon" class="quick-zoom-ribbon">
+                <div class="quick-zoom-controls-wrapper">
+                    <!-- Removed Edit Icon actions from dashboard zoom -->
+
+                    <div class="segmented-control">
+                        <label class="segment-option">
+                            <input type="radio" name="quick-icon-pref" value="photo" checked>
+                            <div class="segment-pill">
+                                <span class="material-icons-round">image</span>
+                                <span>Photo</span>
+                            </div>
+                        </label>
+                        <label class="segment-option">
+                            <input type="radio" name="quick-icon-pref" value="color">
+                            <div class="segment-pill">
+                                <span class="material-icons-round">palette</span>
+                                <span>Color</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-zoom-color-section">
+                <div id="quick-zoom-color-badge" class="quick-zoom-color-badge"></div>
+                <div class="quick-zoom-info">
+                    <div id="quick-zoom-name" class="quick-zoom-name"></div>
+                    <div id="quick-zoom-code" class="quick-zoom-code"></div>
+                    <div id="quick-zoom-hex" class="quick-zoom-hex"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHADE SELECTION BAR (Unique IDs for Subitems) -->
+    <div id="shade-selection-bar" class="multi-delete-bar" style="display: none;">
+        <button id="cancel-selection-shades" class="btn-icon cat-sel-cancel-btn">
+            <span class="material-icons-round">close</span> Cancel
+        </button>
+        <button id="btn-delete-shades-bulk" class="btn-danger cat-sel-delete-btn">
+            <span class="material-icons-round">delete_sweep</span> Delete (<span id="selection-count">0</span>)
+        </button>
+    </div>
+
+    <!-- KHATA PARTY SELECTION BAR -->
+    <div id="khata-selection-bar" class="multi-delete-bar" style="display: none;">
+        <button id="btn-khata-cancel-selection" class="btn-icon cat-sel-cancel-btn">
+            <span class="material-icons-round">close</span> Cancel
+        </button>
+        <button id="btn-khata-delete-bulk" class="btn-danger cat-sel-delete-btn">
+            <span class="material-icons-round">delete_sweep</span> Delete (<span id="khata-selection-count">0</span>)
+        </button>
+    </div>
+
+    <!-- HISTORY SELECTION BAR -->
+    <div id="history-selection-bar" class="multi-delete-bar" style="display: none;">
+        <button id="btn-history-cancel-selection" class="btn-icon cat-sel-cancel-btn">
+            <span class="material-icons-round">close</span> Cancel
+        </button>
+        <button id="btn-history-delete-bulk" class="btn-danger cat-sel-delete-btn">
+            <span class="material-icons-round">delete_sweep</span> Delete (<span id="history-selection-count">0</span>)
+        </button>
+    </div>
+
+    <!-- CUSTOM EDIT MODAL (Name & Phone Multi-field) -->
+    <div id="custom-edit-modal" class="modal"
+        style="z-index: 10001; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);">
+        <div class="modal-content"
+            style="max-width: 360px; padding: 28px; border-radius: 24px; text-align: left; margin: auto; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+            <h3 id="ce-title"
+                style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800; color: var(--md-sys-color-on-surface);">
+                Edit Details</h3>
+            <p style="margin: 0 0 24px 0; font-size: 13px; color: #888;">Update information for this record</p>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label
+                    style="font-size: 11px; font-weight: 800; color: var(--md-sys-color-primary); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">Customer
+                    Name</label>
+                <input type="text" id="ce-name" placeholder="Ex. John Doe"
+                    style="width: 100%; height: 50px; border-radius: 14px; border: 1.5px solid #eee; padding: 0 16px; font-size: 16px; background: #fcfcfc;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 28px;">
+                <label
+                    style="font-size: 11px; font-weight: 800; color: var(--md-sys-color-primary); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">Phone
+                    Number</label>
+                <input type="tel" id="ce-phone" placeholder="10-digit mobile"
+                    style="width: 100%; height: 50px; border-radius: 14px; border: 1.5px solid #eee; padding: 0 16px; font-size: 16px; background: #fcfcfc;">
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-secondary" id="ce-cancel"
+                    style="flex: 1; border-radius: 14px; height: 50px;">Cancel</button>
+                <button class="btn-primary" id="ce-save"
+                    style="flex: 1.5; border-radius: 14px; height: 50px; font-weight: 700;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTION SHEET OVERLAY (For Shades) -->
+    <div id="action-sheet-overlay" class="action-sheet-overlay">
+        <div id="action-sheet" class="action-sheet">
+            <div class="action-sheet-handle"></div>
+            <div class="action-sheet-title" id="action-sheet-title">Options</div>
+            <button class="action-item" id="action-edit">
+                <span class="material-icons-round">edit</span>
+                <span>Edit Shade</span>
+            </button>
+            <button class="action-item" id="action-select-multi">
+                <span class="material-icons-round">checklist</span>
+                <span>Select Multiple</span>
+            </button>
+            <button class="action-item delete" id="action-delete">
+                <span class="material-icons-round">delete_outline</span>
+                <span>Delete Shade</span>
+            </button>
+            <div style="height: 12px;"></div>
+            <button class="action-item cancel-btn" id="close-action-sheet">Cancel</button>
+        </div>
+    </div>
+
+    <!-- HISTORY ITEM ACTION SHEET -->
+    <div id="history-action-sheet-overlay" class="action-sheet-overlay">
+        <div id="history-action-sheet" class="action-sheet">
+            <div class="action-sheet-handle"></div>
+            <div class="action-sheet-title">Invoice Options</div>
+            <button class="action-item" id="history-action-view">
+                <span class="material-icons-round">visibility</span>
+                <span>View Full Details</span>
+            </button>
+            <button class="action-item" id="history-action-multi">
+                <span class="material-icons-round">checklist</span>
+                <span>Select Multiple</span>
+            </button>
+            <button class="action-item delete" id="history-action-delete">
+                <span class="material-icons-round">delete_outline</span>
+                <span>Delete Invoice</span>
+            </button>
+            <div style="height: 12px;"></div>
+            <button class="action-item cancel-btn" onclick="window.hideHistoryActionSheet()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- CUSTOMER ITEM ACTION SHEET -->
+    <div id="customer-action-sheet-overlay" class="action-sheet-overlay">
+        <div id="customer-action-sheet" class="action-sheet">
+            <div class="action-sheet-handle"></div>
+            <div class="action-sheet-title">Customer Options</div>
+            <button class="action-item" id="customer-action-view">
+                <span class="material-icons-round">person</span>
+                <span>View Profile</span>
+            </button>
+            <button class="action-item" id="customer-action-multi">
+                <span class="material-icons-round">checklist</span>
+                <span>Select Multiple</span>
+            </button>
+            <button class="action-item delete" id="customer-action-delete">
+                <span class="material-icons-round">delete_outline</span>
+                <span>Delete Customer</span>
+            </button>
+            <div style="height: 12px;"></div>
+            <button class="action-item cancel-btn" onclick="window.hideCustomerActionSheet()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- CATEGORY ITEM ACTION SHEET -->
+    <div id="category-action-sheet-overlay" class="action-sheet-overlay">
+        <div id="category-action-sheet" class="action-sheet">
+            <div class="action-sheet-handle"></div>
+            <div class="action-sheet-title">Category Options</div>
+            <button class="action-item" id="category-action-edit">
+                <span class="material-icons-round">edit</span>
+                <span>Edit Category</span>
+            </button>
+            <button class="action-item" id="category-action-multi">
+                <span class="material-icons-round">checklist</span>
+                <span>Select Multiple</span>
+            </button>
+            <button class="action-item delete" id="category-action-delete">
+                <span class="material-icons-round">delete_outline</span>
+                <span>Delete Category</span>
+            </button>
+            <div style="height: 12px;"></div>
+            <button class="action-item cancel-btn" onclick="window.hideCategoryActionSheet()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Core Utility and Logic Scripts (Ordered by Dependency) -->
+    <script src="utilFns/state.js"></script>
+    <script src="utilFns/dom.js"></script>
+    <script src="utilFns/db.js"></script>
+    <script src="utilFns/ui-helpers.js"></script>
+    <script src="utilFns/image-logic.js"></script>
+    <script src="utilFns/data-logic.js"></script>
+    <script src="utilFns/navigation.js"></script>
+    <script src="utilFns/category-logic.js"></script>
+    <script src="color-manager.js?v=10"></script>
+    <script src="utilFns/shade-logic.js"></script>
+    <script src="utilFns/inventory-logic.js"></script>
+    <script src="utilFns/quick-zoom-logic.js"></script>
+    <script src="utilFns/gallery-logic.js"></script>
+    <script src="utilFns/form-logic.js"></script>
+    <script src="utilFns/bill-logic.js"></script>
+    <script src="utilFns/event-listeners.js"></script>
+
+    <!-- App Entry Point -->
+    <script src="utilFns/service-db.js"></script>
+    <script src="utilFns/service-logic.js"></script>
+    <script src="utilFns/khata-service.js"></script>
+    <script src="utilFns/khata-logic.js"></script>
+    <script src="utilFns/khata-reports.js"></script>
+    <script src="utilFns/history-logic.js"></script>
+    <script src="app.js"></script>
+    <!-- =================== NEW SERVICE TICKET MODAL =================== -->
+    <div id="new-service-modal" class="modal slide-up-modal">
+        <div class="modal-content" style="max-width: 500px; padding: 24px; border-radius: 20px; padding-bottom: 40px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 18px;">New Service</h2>
+                <button class="btn-icon-only" onclick="window.closeNewServiceModal()">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+
+            <!-- SECTION 1: Customer & Details -->
+            <div
+                style="background: #fdfdfd; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 24px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                <h3
+                    style="font-size: 15px; font-weight: 700; margin: 0 0 16px 0; color: var(--md-sys-color-on-surface); display: flex; align-items: center; gap: 8px;">
+                    <span class="material-icons-round"
+                        style="font-size: 20px; color: var(--md-sys-color-primary);">account_circle</span>
+                    1. Customer Information
+                </h3>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label
+                        style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Customer
+                        Name</label>
+                    <input type="text" id="service-customer-name" placeholder="Full Name" class="form-input"
+                        style="height: 48px; border-radius: 12px; background: white; font-weight: 600;">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <div class="form-group" style="flex: 1; margin: 0;">
+                        <label
+                            style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Contact
+                            Number</label>
+                        <input type="tel" id="service-customer-phone" placeholder="10-digit phone" class="form-input"
+                            style="height: 48px; border-radius: 12px; background: white; font-weight: 600;">
+                    </div>
+                    <div class="form-group" style="flex: 1; margin: 0;">
+                        <label
+                            style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Due
+                            Date</label>
+                        <input type="date" id="service-due-date" class="form-input"
+                            style="height: 48px; border-radius: 12px; background: white; font-weight: 600; padding: 0 12px;">
+                    </div>
+                </div>
+
+                <div id="service-customer-profile"
+                    style="display: none; background: #e3f2fd; border: 1px solid #90caf9; border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+                    <div
+                        style="font-size: 11px; font-weight: 800; color: #1976d2; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 4px;">
+                        <span class="material-icons-round" style="font-size: 14px;">info</span>
+                        Customer History
+                    </div>
+                    <div style="font-size: 14px; font-weight: 800; color: #0d47a1; margin-bottom: 4px; display: none;"
+                        id="svc-cust-name-display"></div>
+                    <div
+                        style="display: flex; justify-content: space-between; font-size: 13px; color: #0d47a1; font-weight: 500;">
+                        <div>Total Visits: <strong id="svc-cust-visits"
+                                style="font-size: 14px; font-weight: 800;">0</strong></div>
+                        <div>Last Visit: <strong id="svc-cust-last" style="font-weight: 700;">N/A</strong></div>
+                    </div>
+                </div>
+
+                <div id="service-customer-no-record"
+                    style="display: none; background: #fff3e0; border: 1px solid #ffcc80; border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; font-size: 12px; color: #e65100; font-weight: 600; align-items: center; gap: 6px;">
+                    <span class="material-icons-round" style="font-size: 16px;">warning_amber</span>
+                    No previous record found (New Customer)
+                </div>
+
+                <!-- Photo Capture Toggle -->
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; background: var(--md-sys-color-surface-container); padding: 12px 16px; border-radius: 12px; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="material-icons-round"
+                            style="color: var(--md-sys-color-primary);">photo_camera</span>
+                        <span style="font-size: 14px; font-weight: 500;">Enable Item Photos</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="service-photo-toggle" onchange="window.toggleServicePhotoSection()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Photo Capture Section -->
+                <div id="service-photo-section" class="service-photo-container" style="display: none;">
+                    <label
+                        style="font-size: 12px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: 8px; display: block;">Item
+                        Photos (Tap to View)</label>
+                    <div id="service-photo-gallery"
+                        style="display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 12px 0; min-height: 80px;">
+                        <!-- Photos will be appended here -->
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button class="btn-secondary" onclick="document.getElementById('service-camera-input').click()"
+                            style="flex: 1; padding: 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--md-sys-color-surface-container-high); border: 1px dashed var(--md-sys-color-outline);">
+                            <span class="material-icons-round"
+                                style="font-size: 20px; margin-right: 8px;">add_a_photo</span> Add Photo
+                        </button>
+                        <input type="file" id="service-camera-input" accept="image/*" capture="environment" multiple
+                            style="display: none;" onchange="window.handleServicePhotoUpload(event)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Items & Cart -->
+            <div
+                style="background: var(--md-sys-color-primary-container); border-radius: 20px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(103, 80, 164, 0.1);">
+                <h3
+                    style="font-size: 15px; font-weight: 700; margin: 0 0 16px 0; color: var(--md-sys-color-on-primary-container); display: flex; align-items: center; gap: 8px;">
+                    <span class="material-icons-round" style="font-size: 20px;">receipt_long</span>
+                    2. Service Items
+                </h3>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <div style="margin-bottom: 12px;">
+                        <!-- Premium Searchable Dropdown (Search Inside) -->
+                        <div class="service-dropdown">
+                            <div id="srv-drop-trigger" class="srv-drop-trigger" onclick="window.toggleSrvMenu(event)">
+                                <span id="srv-current-label">Select Service...</span>
+                                <span class="material-icons-round" style="color: #888;">expand_more</span>
+                            </div>
+                            <div id="srv-drop-menu" class="srv-drop-menu">
+                                <div class="srv-search-container">
+                                    <div class="srv-search-box">
+                                        <span class="material-icons-round srv-search-icon">search</span>
+                                        <input type="text" id="srv-inner-search" class="srv-search-input"
+                                            placeholder="Search service..." oninput="window.filterSrvList()"
+                                            onclick="event.stopPropagation()">
+                                    </div>
+                                </div>
+                                <div id="srv-inner-list" class="srv-list">
+                                    <!-- Items injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selection Storage (Hidden) -->
+                        <input type="hidden" id="service-item-desc">
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                        <div style="flex: 1;">
+                            <label
+                                style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase;">Quantity</label>
+                            <div
+                                style="display: flex; align-items: center; background: white; border-radius: 12px; padding: 4px; height: 48px; border: 1px solid var(--md-sys-color-outline-variant);">
+                                <button type="button" onclick="window.changeServiceQty(-1)"
+                                    style="width: 36px; height: 36px; border-radius: 8px; border: none; background: #f0f0f0; color: #333; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                    <span class="material-icons-round" style="font-size: 20px;">remove</span>
+                                </button>
+                                <input type="number" id="service-item-qty" value="1" min="1"
+                                    style="flex: 1; text-align: center; border: none; background: transparent; outline: none; font-weight: 800; font-size: 16px; pointer-events: none;">
+                                <button type="button" onclick="window.changeServiceQty(1)"
+                                    style="width: 36px; height: 36px; border-radius: 8px; border: none; background: #f0f0f0; color: #333; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                    <span class="material-icons-round" style="font-size: 20px;">add</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <label
+                                style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase;">Price
+                                per unit</label>
+                            <input type="number" id="service-item-price" placeholder="₹0" class="form-input"
+                                style="width: 100%; background: white; height: 48px; border-radius: 12px; font-weight: 700; font-size: 16px;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 4px; display: block; text-transform: uppercase;">Additional
+                            Notes</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="service-item-note" placeholder="e.g. Urgent, red thread"
+                                class="form-input"
+                                style="flex: 1; background: white; height: 48px; border-radius: 12px;">
+                            <button class="btn-primary" onclick="window.addServiceToCart()"
+                                style="width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--md-sys-color-primary); box-shadow: 0 4px 12px rgba(103, 80, 164, 0.3);">
+                                <span class="material-icons-round" style="font-size: 24px;">add_task</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Service Cart -->
+                <div id="service-cart-container"
+                    style="background: white; border-radius: 12px; padding: 12px; display: none; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                    <div
+                        style="font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--md-sys-color-on-surface-variant);">
+                        Added Items:</div>
+                    <div id="service-cart-list"
+                        style="display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto; padding-right: 4px;">
+                        <!-- Items added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Financials -->
+            <h3
+                style="font-size: 15px; font-weight: 700; margin: 20px 0 10px 0; color: var(--md-sys-color-on-surface); display: flex; align-items: center; gap: 8px;">
+                <span class="material-icons-round" style="font-size: 20px;">payments</span>
+                3. Payment Summary
+            </h3>
+            <div
+                style="background: #f8f9fa; padding: 12px 16px; border-radius: 16px; border: 1px solid #eee; margin-bottom: 20px;">
+                <!-- Total Charge -->
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed #ddd; padding-bottom: 10px;">
+                    <label style="font-size: 11px; font-weight: 800; color: #666; text-transform: uppercase;">Total
+                        Charge</label>
+                    <div
+                        style="display: flex; align-items: center; background: white; border-radius: 8px; border: 1px solid #ddd; padding: 2px 8px; width: 120px;">
+                        <span style="font-size: 14px; font-weight: 700; color: #888; margin-right: 4px;">₹</span>
+                        <input type="number" id="service-total-amt" placeholder="0"
+                            oninput="window.calcServiceBalance()"
+                            style="width: 100%; border: none; background: transparent; height: 32px; font-weight: 800; font-size: 16px; color: var(--md-sys-color-primary); outline: none;">
+                    </div>
+                </div>
+                <!-- Advance Paid -->
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <label style="font-size: 11px; font-weight: 800; color: #666; text-transform: uppercase;">Advance
+                        Paid</label>
+                    <div
+                        style="display: flex; align-items: center; background: white; border-radius: 8px; border: 1px solid #ddd; padding: 2px 8px; width: 120px;">
+                        <span style="font-size: 14px; font-weight: 700; color: #888; margin-right: 4px;">₹</span>
+                        <input type="number" id="service-paid-amt" placeholder="0" oninput="window.calcServiceBalance()"
+                            style="width: 100%; border: none; background: transparent; height: 32px; font-weight: 800; font-size: 16px; color: #2e7d32; outline: none;">
+                    </div>
+                </div>
+            </div>
+
+            <div id="service-balance-container"
+                style="background: var(--md-sys-color-error-container); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 24px; border: 1px solid rgba(179, 38, 30, 0.1); transition: all 0.3s ease;">
+                <div id="service-balance-label"
+                    style="font-size: 12px; font-weight: 800; color: var(--md-sys-color-on-error-container); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
+                    Pending Balance Due</div>
+                <div id="service-balance-amt"
+                    style="font-size: 32px; font-weight: 900; color: var(--md-sys-color-error); letter-spacing: -1px;">
+                    ₹0</div>
+            </div>
+
+            <button id="btn-save-service-ticket" class="btn-primary" onclick="window.saveServiceTicket()"
+                style="width: 100%; padding: 14px; border-radius: 12px; font-size: 16px;">Create Job Ticket</button>
+        </div>
+    </div>
+
+    <!-- =================== TICKET DETAILS MODAL =================== -->
+    <div id="ticket-details-modal" class="modal slide-up-modal">
+        <div class="modal-content"
+            style="max-width: 500px; padding: 24px; border-radius: 20px; max-height: 85vh; overflow-y: auto;">
+            <div
+                style="position: sticky; top: -24px; background: white; padding: 12px 0; margin-top: -12px; z-index: 10; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; margin-bottom: 20px;">
+                <div>
+                    <h2 id="td-ticket-id" style="margin: 0; font-size: 18px; color: var(--md-sys-color-primary);">
+                        #T-1000</h2>
+                    <span id="td-status-badge"
+                        style="font-size: 12px; padding: 2px 10px; border-radius: 20px; background: #e0e0e0; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Pending</span>
+                </div>
+                <button class="btn-icon-only"
+                    onclick="window.closeModal('ticket-details-modal')">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <h3 id="td-customer-name" style="margin: 0; font-size: 20px; font-weight: 700;">Customer Name</h3>
+                <p id="td-due-date"
+                    style="margin: 4px 0 0; font-size: 13px; color: var(--md-sys-color-primary); font-weight: 500;">Due:
+                </p>
+            </div>
+
+            <!-- Items -->
+            <div style="margin-bottom: 20px;">
+                <div
+                    style="font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; margin-bottom: 8px;">
+                    Service Items</div>
+                <div id="td-item-desc"
+                    style="background: #f9f9f9; padding: 12px; border-radius: 12px; border: 1px solid #eee;">
+                    <!-- Items injected here -->
+                </div>
+            </div>
+
+            <!-- Photos -->
+            <div id="td-photos-section" style="margin-bottom: 20px;">
+                <div
+                    style="font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; margin-bottom: 8px;">
+                    Photos</div>
+                <div id="td-photos-container" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;">
+                    <!-- Photos appended here -->
+                </div>
+            </div>
+
+            <!-- Financials -->
+            <div
+                style="background: var(--md-sys-color-surface-container); padding: 16px; border-radius: 16px; margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                    <span style="color: #666;">Total Amount:</span>
+                    <span id="td-total" style="font-weight: 600;">₹0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                    <span style="color: #28a745;">Paid Advance:</span>
+                    <span id="td-paid" style="font-weight: 600; color: #28a745;">₹0</span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #ccc; margin-top: 10px;">
+                    <span style="font-weight: 700; font-size: 16px;">Balance Due:</span>
+                    <span id="td-balance" style="font-weight: 800; color: #dc3545; font-size: 18px;">₹0</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div id="td-actions-container">
+                <!-- Buttons injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =================== UNIVERSAL CUSTOM DIALOGS =================== -->
+    <!-- Confirm Dialog -->
+    <div id="custom-confirm-modal" class="modal"
+        style="z-index: 30000; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+        <div class="modal-content"
+            style="max-width: 320px; padding: 24px; border-radius: 24px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <div id="confirm-icon-container" style="margin-bottom: 16px;">
+                <span class="material-icons-round"
+                    style="font-size: 48px; color: var(--md-sys-color-primary);">help_outline</span>
+            </div>
+            <h3 id="confirm-title" style="margin: 0 0 12px 0; font-size: 18px;">Confirm Action</h3>
+            <p id="confirm-msg" style="margin: 0 0 24px 0; font-size: 14px; color: #666; line-height: 1.5;">Are you sure
+                you want to proceed?</p>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-secondary" id="confirm-cancel-btn"
+                    style="flex: 1; border-radius: 12px; height: 44px; background: #eee;">Cancel</button>
+                <button class="btn-primary" id="confirm-ok-btn"
+                    style="flex: 1; border-radius: 12px; height: 44px;">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Dialog -->
+    <div id="custom-prompt-modal" class="modal"
+        style="z-index: 30000; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+        <div class="modal-content"
+            style="max-width: 350px; padding: 24px; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <h3 id="prompt-title" style="margin: 0 0 16px 0; font-size: 18px;">Input Required</h3>
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label id="prompt-label" style="font-size: 13px; margin-bottom: 6px; display: block;">Enter
+                    value:</label>
+                <input type="text" id="prompt-input" class="form-input"
+                    style="background: #f5f5f5; border: 1px solid #ddd; height: 50px; font-weight: 600;">
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-secondary" id="prompt-cancel-btn"
+                    style="flex: 1; border-radius: 12px; height: 44px; background: #eee;">Cancel</button>
+                <button class="btn-primary" id="prompt-ok-btn"
+                    style="flex: 1; border-radius: 12px; height: 44px;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SERVICE CATALOG EDIT MODAL (Combined Name & Price) -->
+    <div id="service-catalog-modal" class="modal"
+        style="z-index: 30000; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+        <div class="modal-content"
+            style="max-width: 350px; padding: 24px; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <h3 id="scm-title" style="margin: 0 0 16px 0; font-size: 18px;">Service Details</h3>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label style="font-size: 13px; margin-bottom: 6px; display: block; font-weight: 600;">Service
+                    Name</label>
+                <input type="text" id="scm-name" class="form-input" placeholder="e.g. Shirt Stitching"
+                    style="background: #f5f5f5; border: 1px solid #ddd; height: 50px; font-weight: 600;">
+            </div>
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label style="font-size: 13px; margin-bottom: 6px; display: block; font-weight: 600;">Default Price
+                    (₹)</label>
+                <input type="number" id="scm-price" class="form-input" placeholder="0"
+                    style="background: #f5f5f5; border: 1px solid #ddd; height: 50px; font-weight: 600;">
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-secondary" onclick="window.closeModal('service-catalog-modal')"
+                    style="flex: 1; border-radius: 12px; height: 44px; background: #eee;">Cancel</button>
+                <button class="btn-primary" id="scm-save-btn"
+                    style="flex: 1; border-radius: 12px; height: 44px;">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================== SERVICE PHOTO VIEWER =================== -->
+    <div id="service-photo-viewer" class="modal photo-viewer-overlay"
+        style="background: rgba(0,0,0,0.95); z-index: 30000; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+        <div class="photo-viewer-container"
+            style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative;">
+            <button class="btn-icon-only" onclick="window.closeServicePhoto()"
+                style="position: absolute; top: 20px; right: 20px; color: white; background: rgba(255,255,255,0.1); border-radius: 50%; width: 44px; height: 44px; z-index: 10;">
+                <span class="material-icons-round" style="font-size: 28px;">close</span>
+            </button>
+            <div id="spv-image-wrapper"
+                style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in;">
+                <img id="spv-image" src="" alt="Service Photo"
+                    style="max-width: 95%; max-height: 90%; object-fit: contain; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: auto;">
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIVERSAL IMAGE EDITOR MODAL -->
+    <div id="image-editor-modal" class="modal editor-modal">
+        <div class="modal-content full-screen-editor">
+            <div class="modal-header">
+                <h2>Edit Photo</h2>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btn-rotate-editor" class="btn-icon-only" title="Rotate">
+                        <span class="material-icons-round">rotate_right</span>
+                    </button>
+                    <button id="close-editor-modal" class="btn-icon-only">
+                        <span class="material-icons-round">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-canvas-container">
+                <img id="editor-image-element" src="" alt="Editing">
+            </div>
+
+            <div class="editor-footer">
+                <button id="btn-save-editor" class="btn-primary" style="width: 100%;">
+                    <span class="material-icons-round" style="margin-right: 8px;">check</span> Save and Update
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- CUSTOM EDIT MODAL (Name & Phone Multi-field) -->
+    <div id="custom-edit-modal" class="modal"
+        style="z-index: 40001; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);">
+        <div class="modal-content"
+            style="max-width: 360px; padding: 28px; border-radius: 24px; text-align: left; margin: auto; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+            <h3 id="ce-title"
+                style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800; color: var(--md-sys-color-on-surface);">
+                Edit Details</h3>
+            <p style="margin: 0 0 24px 0; font-size: 13px; color: #888;">Update information for this record</p>
+
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label
+                    style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); text-transform: uppercase;">Name</label>
+                <input type="text" id="ce-name" placeholder="Full Name"
+                    style="width: 100%; height: 50px; background: #f5f5f5; border: 1.5px solid #eee; border-radius: 12px; padding: 0 16px; font-weight: 600;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 28px;">
+                <label
+                    style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-primary); text-transform: uppercase;">Phone
+                    Number</label>
+                <input type="tel" id="ce-phone" placeholder="10-digit number"
+                    style="width: 100%; height: 50px; background: #f5f5f5; border: 1.5px solid #eee; border-radius: 12px; padding: 0 16px; font-weight: 600;">
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-secondary" onclick="window.closeModal('custom-edit-modal')"
+                    style="flex: 1; height: 48px; border-radius: 14px; background: #eee; font-weight: 700;">Cancel</button>
+                <button id="ce-save-btn" class="btn-primary"
+                    style="flex: 1.5; height: 48px; border-radius: 14px; font-weight: 700;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('SW registered:', reg.scope))
+            .catch(err => console.error('SW failed:', err));
+        });
+      }
+    </script>
+</body>
+
+</html>
