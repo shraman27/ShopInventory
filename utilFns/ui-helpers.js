@@ -48,7 +48,7 @@ function updateTotalShopValue() {
         // Always track cat stats for "All" view or for filtering
         catStats[catName] = (catStats[catName] || 0) + value;
 
-        const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 5;
+        const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 2;
         const mpr = item.meters_per_roll || (cat ? cat.meters_per_roll : 1);
         const containerCount = (mpr > 1) ? Math.floor(item.Stock_Quantity / mpr) : item.Stock_Quantity;
 
@@ -150,7 +150,7 @@ function updateCardStockUI(card, item) {
     const mpr = item.meters_per_roll || (cat ? cat.meters_per_roll : 1);
     const containerCount = (mpr > 1) ? Math.floor(item.Stock_Quantity / mpr) : item.Stock_Quantity;
 
-    const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 5;
+    const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 2;
     const isLowStock = containerCount < minStock;
 
     // Aggressive removal logic removed to prevent items from disappearing while updating.

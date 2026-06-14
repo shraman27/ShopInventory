@@ -13,7 +13,7 @@ function createItemCardHTML(item, isOrderView = false) {
     const displayUnit = cat ? (cat.unit || item.Unit || 'Meter') : (item.Unit || 'Meter');
     const displayPrice = (cat && cat.default_price > 0) ? cat.default_price : (item.Retail_Price || 0);
 
-    const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 5;
+    const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 2;
     const isLowStock = item.Stock_Quantity < minStock;
 
     let priceHTML = '';
@@ -113,7 +113,7 @@ function createItemCardHTML(item, isOrderView = false) {
             if (isOrderView) {
                 const currentMode = state.orderViewMode || 'order';
                 if (currentMode === 'order') {
-                    const shadeRequired = Math.max(1, (item.Min_Stock !== undefined ? item.Min_Stock : 5) - (mpr > 1 ? Math.floor((parseFloat(si.stock)||0) / mpr) : (parseFloat(si.stock)||0)));
+                    const shadeRequired = Math.max(1, (item.Min_Stock !== undefined ? item.Min_Stock : 2) - (mpr > 1 ? Math.floor((parseFloat(si.stock)||0) / mpr) : (parseFloat(si.stock)||0)));
                     const orderQtyKey = `${item.id}-${index}`;
                     const orderQty = (state.orderQuantities && state.orderQuantities[orderQtyKey] !== undefined) ? state.orderQuantities[orderQtyKey] : shadeRequired;
                     shadeControlsHTML = `
@@ -185,7 +185,7 @@ function createItemCardHTML(item, isOrderView = false) {
         if (!hasVariants) {
             if (currentMode === 'order') {
                 const cat = CategoryService.getCategories().find(c => c.name === item.Category || c.id === item.Category);
-                const minStock = item.Min_Stock !== undefined ? item.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 5);
+                const minStock = item.Min_Stock !== undefined ? item.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 2);
                 const parentRequired = Math.max(1, minStock - (mpr > 1 ? Math.floor(item.Stock_Quantity / mpr) : item.Stock_Quantity));
                 const orderQty = (state.orderQuantities && state.orderQuantities[item.id] !== undefined) ? state.orderQuantities[item.id] : parentRequired;
                 parentControlsHTML = `
@@ -353,7 +353,7 @@ function openEditModal(id, callbacks = {}) {
     if (wholesaleEl) wholesaleEl.value = item.Wholesale_Price || 0;
 
     const minStockEl = document.getElementById('edit-min-stock');
-    if (minStockEl) minStockEl.value = item.Min_Stock !== undefined ? item.Min_Stock : 5;
+    if (minStockEl) minStockEl.value = item.Min_Stock !== undefined ? item.Min_Stock : 2;
 
     const dozenEl = document.getElementById('edit-dozen-price');
     if (dozenEl) dozenEl.value = item.dozenPrice || 0;
@@ -713,7 +713,7 @@ window.updateOrderQty = (itemId, diff, subIndex = null) => {
             const categories = CategoryService.getCategories();
             const cat = categories.find(c => c.name === item.Category || c.id === item.Category);
             const mpr = item.meters_per_roll || (cat ? cat.meters_per_roll : 1);
-            const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 5;
+            const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 2;
             
             if (subIndex !== null && item.subItems && item.subItems[subIndex]) {
                 const shade = item.subItems[subIndex];
@@ -803,7 +803,7 @@ window.generateWhatsAppOrder = () => {
                 item.lowStockShades.forEach(shade => {
                     const idx = shade.originalIndex;
                     const orderQtyKey = `${item.id}-${idx}`;
-                    const minStock = item.Min_Stock !== undefined ? item.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 5);
+                    const minStock = item.Min_Stock !== undefined ? item.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 2);
                     const defaultRequired = Math.max(1, minStock - (mpr > 1 ? Math.floor((parseFloat(shade.stock)||0) / mpr) : (parseFloat(shade.stock)||0)));
                     const required = (state.orderQuantities && state.orderQuantities[orderQtyKey] !== undefined) ? state.orderQuantities[orderQtyKey] : defaultRequired;
                     const reqPlural = required !== 1;
@@ -812,7 +812,7 @@ window.generateWhatsAppOrder = () => {
                 });
                 text += '\n';
             } else {
-                const minStock = item.Min_Stock !== undefined ? item.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 5);
+                const minStock = item.Min_Stock !== undefined ? item.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 2);
                 const defaultRequired = Math.max(1, minStock - (mpr > 1 ? Math.floor((parseFloat(item.Stock_Quantity)||0) / mpr) : (parseFloat(item.Stock_Quantity)||0)));
                 const required = (state.orderQuantities && state.orderQuantities[item.id] !== undefined) ? state.orderQuantities[item.id] : defaultRequired;
                 const reqPlural = required !== 1;
@@ -846,7 +846,7 @@ window.bulkRestockItems = () => {
             const categories = CategoryService.getCategories();
             const cat = categories.find(c => c.name === item.Category || c.id === item.Category);
             const mpr = item.meters_per_roll || (cat ? cat.meters_per_roll : 1);
-            const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 5;
+            const minStock = item.Min_Stock !== undefined ? item.Min_Stock : 2;
             
             const hasShades = lsItem.lowStockShades && lsItem.lowStockShades.length > 0;
             

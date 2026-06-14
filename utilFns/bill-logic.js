@@ -1067,6 +1067,49 @@ window.removeFromBill = removeFromBill;
 window.handleQuickBillCheckout = handleQuickBillCheckout;
 window.populateBillPartySelect = populateBillPartySelect;
 
+/**
+ * Toggles the discount panel open/closed.
+ * Keeps the toggle checkbox in sync.
+ */
+window.toggleBillDiscount = () => {
+    const toggle = document.getElementById('bill-discount-toggle');
+    const panel = document.getElementById('bill-discount-panel');
+    const row = document.getElementById('bill-discount-toggle-row');
+    const summary = document.getElementById('bill-discount-summary');
+    if (!panel || !toggle) return;
+
+    // If called from the row click (not the checkbox), flip the checkbox
+    const isOpen = panel.style.display !== 'none';
+    toggle.checked = !isOpen;
+
+    panel.style.display = isOpen ? 'none' : 'block';
+    if (row) {
+        row.style.borderRadius = isOpen ? '12px' : '12px 12px 0 0';
+        row.style.background = toggle.checked
+            ? 'var(--md-sys-color-primary-container)'
+            : 'var(--md-sys-color-surface-container)';
+    }
+    if (summary) {
+        summary.textContent = toggle.checked ? 'Enter discount below' : 'Tap to add discount';
+    }
+
+    // If closing, clear inputs and recalculate
+    if (isOpen) {
+        window.clearBillDiscount();
+    }
+};
+
+/**
+ * Clears all discount inputs and recalculates the total.
+ */
+window.clearBillDiscount = () => {
+    const pct = document.getElementById('bill-discount-pct');
+    const amt = document.getElementById('bill-discount-amt');
+    if (pct) pct.value = '';
+    if (amt) amt.value = '';
+    calculateBillRemainingBalance();
+};
+
 window.checkBillCustomerProfile = () => {
     const nameInput = document.getElementById('bill-customer-name');
     const name = nameInput ? nameInput.value.trim().toLowerCase() : '';

@@ -4,9 +4,9 @@
  */
 
 /**
- * Downloads the entire inventory and category database as a JSON file.
+ * Downloads the entire inventory and category database as a text/JSON file.
  */
-function downloadDataAsJSON() {
+async function downloadDataAsJSON() {
     const inventory = InventoryService.getInventory();
     const categories = CategoryService.getCategories();
 
@@ -17,16 +17,39 @@ function downloadDataAsJSON() {
         version: '2.0-modular'
     };
 
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    // Use .txt extension so WhatsApp and Android File Manager treat it as a savable document
+    const fileName = `TailorStock_Backup_${new Date().toISOString().split('T')[0]}.txt`;
+    const textData = JSON.stringify(data, null, 2);
+    const blob = new Blob([textData], { type: 'text/plain' });
+
+    // Try native Android Share Sheet (direct to WhatsApp/Drive)
+    if (navigator.share && navigator.canShare) {
+        try {
+            const file = new File([blob], fileName, { type: 'text/plain' });
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    title: 'TailorStock Backup',
+                    text: 'Here is your TailorStock database backup.',
+                    files: [file]
+                });
+                showSnackbar('Data shared successfully!');
+                return; // Exit here if shared natively
+            }
+        } catch (err) {
+            console.log('Native share failed or cancelled', err);
+        }
+    }
+
+    // Fallback to standard web download
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `TailorStock_Backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showSnackbar('Data exported successfully!');
+    showSnackbar('Data downloaded! Check your Downloads folder.');
 }
 
 /**
@@ -57,5 +80,5 @@ function importDataFromJSON(file, onComplete) {
             console.error(err);
         }
     };
-    reader.readAsDataURL(file);
+    reader.readAsText(file);
 }

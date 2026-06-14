@@ -129,7 +129,12 @@ function switchViewLogic(target, callbacks = {}, isBack = false) {
  * Everything in the app that wants to go "back" should call history.back()
  * and this listener will decide WHAT to close or where to go.
  */
+let isNavigating = false;
+
 window.addEventListener('popstate', (e) => {
+    if (isNavigating) return;
+    isNavigating = true;
+
     // 0. Priority: Exit Selection Modes first
     let selectionCanceled = false;
     if (state.isCategorySelectionMode && typeof window.exitCategorySelectionMode === 'function') {
@@ -155,6 +160,7 @@ window.addEventListener('popstate', (e) => {
     if (selectionCanceled) {
         // Stop going back, just exit the mode
         window.history.pushState({ screen: state.currentScreen }, '', `#${state.currentScreen}`);
+        setTimeout(() => { isNavigating = false; }, 50);
         return;
     }
 
@@ -168,12 +174,14 @@ window.addEventListener('popstate', (e) => {
             lastModal.classList.remove('active');
             document.body.classList.remove('modal-open');
         }
+        setTimeout(() => { isNavigating = false; }, 50);
         return;
     }
 
     // 2. Priority: Close Sidebar
     if (Elements.sidebar && Elements.sidebar.classList.contains('active')) {
         closeSidebar(true);
+        setTimeout(() => { isNavigating = false; }, 50);
         return;
     }
 
@@ -186,6 +194,7 @@ window.addEventListener('popstate', (e) => {
             partyLedger.classList.remove('open');
             setTimeout(() => { partyLedger.style.display = 'none'; }, 300);
         }
+        setTimeout(() => { isNavigating = false; }, 50);
         return;
     }
 
@@ -194,6 +203,7 @@ window.addEventListener('popstate', (e) => {
     if (settingsSubPanels.includes(state.currentScreen)) {
         state.currentScreen = 'settings';
         if (typeof window.showSettingsSection === 'function') window.showSettingsSection('home');
+        setTimeout(() => { isNavigating = false; }, 50);
         return;
     }
 
@@ -216,6 +226,8 @@ window.addEventListener('popstate', (e) => {
             showSettingsSection: window.showSettingsSection
         }, true);
     }
+    
+    setTimeout(() => { isNavigating = false; }, 50);
 });
 
 /**

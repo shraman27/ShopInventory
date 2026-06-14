@@ -66,7 +66,7 @@ class CategoryService {
                         changed = true;
                     }
                     if (c.Min_Stock === undefined) {
-                        c.Min_Stock = 5;
+                        c.Min_Stock = 2;
                         changed = true;
                     }
                 });
@@ -123,7 +123,7 @@ class CategoryService {
                 globalRetailPrice: data.globalRetailPrice || 0,
                 globalWholesalePrice: data.globalWholesalePrice || 0,
                 hasVariants: data.hasVariants || false,
-                Min_Stock: data.Min_Stock !== undefined ? data.Min_Stock : 5
+                Min_Stock: data.Min_Stock !== undefined ? data.Min_Stock : 2
             };
             categories.push(newCat);
             this.saveCategories(categories);
@@ -345,7 +345,7 @@ class InventoryService {
 
         inventory.forEach(i => {
             const cat = categories.find(c => c.name === i.Category || c.id === i.Category);
-            const minStock = i.Min_Stock !== undefined ? i.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 5);
+            const minStock = i.Min_Stock !== undefined ? i.Min_Stock : (cat && cat.Min_Stock !== undefined ? cat.Min_Stock : 2);
             const mpr = i.meters_per_roll || (cat ? cat.meters_per_roll : 1);
             const hasVariants = (cat && cat.hasVariants) || (i.subItems && i.subItems.length > 0);
 

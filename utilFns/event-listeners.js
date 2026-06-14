@@ -239,6 +239,8 @@ function attachAllListeners() {
             if (category) {
                 filterByCategoryFromSidebar(category);
             } else if (chip.id === 'quick-add-btn' || chip.closest?.('#quick-add-btn') || target.closest('#quick-add-btn')) {
+                if (Elements.addCategoryModalForm) Elements.addCategoryModalForm.reset();
+                if (typeof syncCategoryFormToggles === 'function') syncCategoryFormToggles('add-modal');
                 if (Elements.addCategoryModal) {
                     Elements.addCategoryModal.classList.add('active');
                     document.body.classList.add('modal-open');
@@ -483,6 +485,8 @@ function attachAllListeners() {
     const btnAddCategoryHeader = document.getElementById('btn-add-category-header');
     if (btnAddCategoryHeader) {
         btnAddCategoryHeader.onclick = () => {
+            if (Elements.addCategoryModalForm) Elements.addCategoryModalForm.reset();
+            if (typeof syncCategoryFormToggles === 'function') syncCategoryFormToggles('add-modal');
             if (Elements.addCategoryModal) {
                 Elements.addCategoryModal.classList.add('active');
                 document.body.classList.add('modal-open');
@@ -635,31 +639,34 @@ function attachFormListeners() {
     if (Elements.addCategoryModalForm) {
         Elements.addCategoryModalForm.onsubmit = (e) => {
             e.preventDefault();
-            const name = document.getElementById('add-modal-category-name').value.trim();
+            const name = document.getElementById('add-modal-category-name')?.value.trim();
             if (!name) return;
-            const isPriceLocked = document.getElementById('add-modal-price-locked').checked;
+            const isPriceLocked = document.getElementById('add-modal-price-locked')?.checked || false;
             const data = {
                 name,
-                unit: document.getElementById('add-modal-unit').value,
-                meters_per_roll: parseFloat(document.getElementById('add-modal-mpr').value) || 0,
+                unit: document.getElementById('add-modal-unit')?.value || 'Meter',
+                meters_per_roll: parseFloat(document.getElementById('add-modal-mpr')?.value) || 0,
                 isPriceLocked,
-                globalRetailPrice: isPriceLocked ? parseFloat(document.getElementById('add-modal-global-retail').value) || 0 : 0,
-                globalWholesalePrice: isPriceLocked ? parseFloat(document.getElementById('add-modal-global-wholesale').value) || 0 : 0,
-                default_price: isPriceLocked ? 0 : (parseFloat(document.getElementById('add-modal-price').value) || 0),
-                wholesale_price: isPriceLocked ? 0 : (parseFloat(document.getElementById('add-modal-wholesale-price').value) || 0),
+                globalRetailPrice: isPriceLocked ? parseFloat(document.getElementById('add-modal-global-retail')?.value) || 0 : 0,
+                globalWholesalePrice: isPriceLocked ? parseFloat(document.getElementById('add-modal-global-wholesale')?.value) || 0 : 0,
+                default_price: isPriceLocked ? 0 : (parseFloat(document.getElementById('add-modal-price')?.value) || 0),
+                wholesale_price: isPriceLocked ? 0 : (parseFloat(document.getElementById('add-modal-wholesale-price')?.value) || 0),
                 hasVariants: document.getElementById('add-modal-has-variants')?.checked || false,
                 multiUnitEnabled: document.getElementById('add-modal-multi-unit')?.checked || false,
                 dozenPrice: parseFloat(document.getElementById('add-modal-dozen-price')?.value) || 0,
                 piecePrice: parseFloat(document.getElementById('add-modal-piece-price')?.value) || 0,
-                Min_Stock: parseFloat(document.getElementById('add-modal-min-stock')?.value) || 5
+                Min_Stock: parseFloat(document.getElementById('add-modal-min-stock')?.value) || 2
             };
             if (CategoryService.addCategory(data)) {
+                if (Elements.addCategoryModalForm) Elements.addCategoryModalForm.reset();
                 Elements.addCategoryModal.classList.remove('active');
                 document.body.classList.remove('modal-open');
                 renderCategoryFilters();
                 renderCategoryDropdowns();
                 renderCategoriesList();
                 showSnackbar('Category added');
+            } else {
+                showSnackbar('Category already exists!');
             }
         };
     }
@@ -682,7 +689,7 @@ function attachFormListeners() {
                 multiUnitEnabled: document.getElementById('settings-multi-unit')?.checked || false,
                 dozenPrice: parseFloat(document.getElementById('settings-dozen-price')?.value) || 0,
                 piecePrice: parseFloat(document.getElementById('settings-piece-price')?.value) || 0,
-                Min_Stock: parseFloat(document.getElementById('settings-min-stock')?.value) || 5
+                Min_Stock: parseFloat(document.getElementById('settings-min-stock')?.value) || 2
             };
             if (CategoryService.updateCategory(id, data)) {
                 Elements.categorySettingsModal.classList.remove('active');
@@ -789,7 +796,7 @@ function attachFormListeners() {
                 Meters_Per_Roll: mpr,
                 Retail_Price: parseFloat(document.getElementById('add-retail-price')?.value || 0),
                 Wholesale_Price: parseFloat(document.getElementById('add-wholesale-price')?.value || 0),
-                Min_Stock: parseFloat(document.getElementById('add-min-stock')?.value || 5),
+                Min_Stock: parseFloat(document.getElementById('add-min-stock')?.value || 2),
                 dozenPrice: parseFloat(document.getElementById('add-dozen-price')?.value || 0),
                 piecePrice: parseFloat(document.getElementById('add-piece-price')?.value || 0),
                 subItems: shades,
@@ -839,7 +846,7 @@ function attachFormListeners() {
                     Meters_Per_Roll: mpr,
                     Retail_Price: parseFloat(document.getElementById('edit-retail-price')?.value || 0),
                     Wholesale_Price: parseFloat(document.getElementById('edit-wholesale-price')?.value || 0),
-                    Min_Stock: parseFloat(document.getElementById('edit-min-stock')?.value || 5),
+                    Min_Stock: parseFloat(document.getElementById('edit-min-stock')?.value || 2),
                     dozenPrice: parseFloat(document.getElementById('edit-dozen-price')?.value || 0),
                     piecePrice: parseFloat(document.getElementById('edit-piece-price')?.value || 0),
                     iconPreference: document.getElementById('edit-photo-toggle')?.checked ? 'photo' : 'color'
