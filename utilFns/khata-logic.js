@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Khata (Ledger) UI Logic
  * Handles rendering the Khata dashboard, party details, and transaction entries.
  */
@@ -422,7 +422,7 @@ function renderPartyLedger() {
 
     if (balEl) {
         balEl.textContent = `₹${Math.abs(balance).toFixed(2)}`;
-        balEl.style.color = balance > 0 ? '#c62828' : (balance < 0 ? '#2e7d32' : 'inherit');
+        balEl.style.color = balance > 0 ? 'var(--custom-color-danger)' : (balance < 0 ? 'var(--custom-color-success)' : 'inherit');
     }
 
     // Render Transactions
@@ -447,7 +447,7 @@ function renderPartyLedger() {
                 <div style="font-weight: bold; font-size: 14px;">Opening Balance</div>
                 <div style="font-size: 11px; opacity: 0.6;">Account Setup</div>
             </div>
-            <div style="text-align: right; color: ${isGave ? '#c62828' : '#2e7d32'}; font-weight: bold; font-size: 15px;">
+            <div style="text-align: right; color: ${isGave ? 'var(--custom-color-danger)' : 'var(--custom-color-success)'}; font-weight: bold; font-size: 15px;">
                 ${isGave ? '-' : '+'} ₹${amt}
             </div>
         `;
@@ -479,7 +479,7 @@ function renderPartyLedger() {
         row.setAttribute('data-txn-id', txn.id);
         row.setAttribute('data-txn-type', txn.type);
         const isGave = txn.type === 'gave';
-        const color = isGave ? '#c62828' : '#2e7d32';
+        const color = isGave ? 'var(--custom-color-danger)' : 'var(--custom-color-success)';
 
         const date = new Date(txn.date);
         const dateStr = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
@@ -625,8 +625,8 @@ function switchTxnType(type, isEdit = false) {
 
     if (type === 'gave') {
         if (btnGave) {
-            btnGave.style.background = '#dc3545';
-            btnGave.style.color = 'white';
+            btnGave.style.background = 'var(--custom-color-danger)';
+            btnGave.style.color = 'var(--md-sys-color-surface)';
         }
         if (btnGot) {
             btnGot.style.background = 'transparent';
@@ -638,8 +638,8 @@ function switchTxnType(type, isEdit = false) {
         amountInput.style.opacity = '0.7';
     } else {
         if (btnGot) {
-            btnGot.style.background = '#28a745';
-            btnGot.style.color = 'white';
+            btnGot.style.background = 'var(--custom-color-success)';
+            btnGot.style.color = 'var(--md-sys-color-surface)';
         }
         if (btnGave) {
             btnGave.style.background = 'transparent';
@@ -704,7 +704,7 @@ function addManualTxnItemRow(data = null) {
             <option value="Box" ${data?.unit === 'Box' ? 'selected' : ''}>Box</option>
         </select>
         <input type="number" placeholder="Price" class="txn-item-amt" value="${data ? data.price : ''}" style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; font-size: 12px;">
-        <button type="button" onclick="this.parentElement.remove(); calculateManualTxnTotal();" style="background: none; border: none; color: #dc3545; padding: 0; cursor: pointer;">
+        <button type="button" onclick="this.parentElement.remove(); calculateManualTxnTotal();" style="background: none; border: none; color: var(--custom-color-danger); padding: 0; cursor: pointer;">
             <span class="material-icons-round" style="font-size: 18px;">remove_circle_outline</span>
         </button>
     `;

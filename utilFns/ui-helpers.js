@@ -1,4 +1,4 @@
-/**
+﻿/**
  * UI Helper Functions
  * Provides common UI utilities such as notifications and data formatting.
  */
@@ -60,47 +60,47 @@ function updateTotalShopValue() {
     });
 
     let html = '';
-    const cardBaseStyle = 'background: white; border-radius: 12px; border: 1.2px solid #eee; scroll-snap-align: start; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center;';
+    const cardBaseStyle = 'background: var(--md-sys-color-surface); border-radius: 12px; border: 1.2px solid var(--md-sys-color-surface-variant); scroll-snap-align: start; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center;';
 
     if (currentFilter === 'All') {
         // Grand Totals for entire shop
         html += `
-            <div style="min-width: 130px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: var(--md-sys-color-primary-container); background: #f8fbff;">
+            <div style="min-width: 130px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: var(--md-sys-color-primary-container); background: var(--md-sys-color-surface-container);">
                 <span style="font-size: 9px; font-weight: 800; color: var(--md-sys-color-primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Shop Total Value</span>
                 <div style="font-size: 16px; font-weight: 900; color: var(--md-sys-color-primary);">₹${totalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
             </div>
             <div style="min-width: 100px; height: 56px; padding: 0 14px; ${cardBaseStyle}">
-                <span style="font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; margin-bottom: 2px;">Total Items</span>
-                <div style="font-size: 15px; font-weight: 800; color: #444;">${totalItems} Items</div>
+                <span style="font-size: 9px; font-weight: 700; color: var(--md-sys-color-outline); text-transform: uppercase; margin-bottom: 2px;">Total Items</span>
+                <div style="font-size: 15px; font-weight: 800; color: var(--md-sys-color-on-surface);">${totalItems} Items</div>
             </div>
         `;
 
         if (lowStockCount > 0) {
             html += `
-                <div style="min-width: 100px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: #ffcdd2; background: #fff8f8;">
-                    <span style="font-size: 9px; font-weight: 700; color: #d32f2f; text-transform: uppercase; margin-bottom: 2px;">Low Stock</span>
-                    <div style="font-size: 15px; font-weight: 800; color: #d32f2f;">${lowStockCount} Items</div>
+                <div style="min-width: 100px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: var(--custom-color-danger-container); background: var(--md-sys-color-surface-container);">
+                    <span style="font-size: 9px; font-weight: 700; color: var(--custom-color-danger); text-transform: uppercase; margin-bottom: 2px;">Low Stock</span>
+                    <div style="font-size: 15px; font-weight: 800; color: var(--custom-color-danger);">${lowStockCount} Items</div>
                 </div>
             `;
         }
     } else {
         // Specific Category Stats
         html += `
-            <div style="min-width: 140px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: var(--md-sys-color-primary-container); background: #f8fbff;">
+            <div style="min-width: 140px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: var(--md-sys-color-primary-container); background: var(--md-sys-color-surface-container);">
                 <span style="font-size: 9px; font-weight: 800; color: var(--md-sys-color-primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">${currentFilter} Value</span>
                 <div style="font-size: 16px; font-weight: 900; color: var(--md-sys-color-primary);">₹${totalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
             </div>
             <div style="min-width: 100px; height: 56px; padding: 0 14px; ${cardBaseStyle}">
-                <span style="font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; margin-bottom: 2px;">Total Items</span>
-                <div style="font-size: 15px; font-weight: 800; color: #444;">${totalItems} Items</div>
+                <span style="font-size: 9px; font-weight: 700; color: var(--md-sys-color-outline); text-transform: uppercase; margin-bottom: 2px;">Total Items</span>
+                <div style="font-size: 15px; font-weight: 800; color: var(--md-sys-color-on-surface);">${totalItems} Items</div>
             </div>
         `;
         
         if (lowStockCount > 0) {
             html += `
-                <div style="min-width: 100px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: #ffcdd2; background: #fff8f8;">
-                    <span style="font-size: 9px; font-weight: 700; color: #d32f2f; text-transform: uppercase; margin-bottom: 2px;">Low Stock</span>
-                    <div style="font-size: 15px; font-weight: 800; color: #d32f2f;">${lowStockCount} Items</div>
+                <div style="min-width: 100px; height: 56px; padding: 0 14px; ${cardBaseStyle} border-color: var(--custom-color-danger-container); background: var(--md-sys-color-surface-container);">
+                    <span style="font-size: 9px; font-weight: 700; color: var(--custom-color-danger); text-transform: uppercase; margin-bottom: 2px;">Low Stock</span>
+                    <div style="font-size: 15px; font-weight: 800; color: var(--custom-color-danger);">${lowStockCount} Items</div>
                 </div>
             `;
         }

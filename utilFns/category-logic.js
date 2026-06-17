@@ -117,7 +117,10 @@ function renderCategoryFilters() {
 /**
  * Manages the transition between different settings sections (Category, Bill, Backup, etc.).
  */
-function showSettingsSection(section) {
+function showSettingsSection(section, isBack = false) {
+    if (!isBack && section !== 'home') {
+        window.history.pushState({ settingsPanel: section }, '', '#settings-' + section);
+    }
     state.currentSettingsSection = section;
 
     const titleEl = document.getElementById('settings-title');

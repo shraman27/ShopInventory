@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Quick Zoom and Icon Editing Logic
  * Handles the overlay for quick item previews and inline image cropping/editing.
  */
@@ -40,7 +40,7 @@ function showQuickZoom(item, callbacks = {}) {
     // Populate Media
     updateQuickZoomDisplay(item);
 
-    if (colorBadge) colorBadge.style.backgroundColor = item.Hex_Code || '#CCCCCC';
+    if (colorBadge) colorBadge.style.backgroundColor = item.Hex_Code || 'var(--md-sys-color-outline-variant)';
     if (nameEl) {
         nameEl.textContent = item.Color_Name || 'Unnamed';
         if (item.isSubItem) {
@@ -52,7 +52,7 @@ function showQuickZoom(item, callbacks = {}) {
         }
     }
     if (codeEl) codeEl.textContent = item.Manual_Code || item.id;
-    if (hexEl) hexEl.textContent = item.Hex_Code || '#CCCCCC';
+    if (hexEl) hexEl.textContent = item.Hex_Code || 'var(--md-sys-color-outline-variant)';
 
     // Clicks - Dashboard Viewing Only (No Edit here anymore)
     if (imageWrapper) {
@@ -118,15 +118,15 @@ function updateQuickZoomDisplay(item) {
     const currentPhoto = _current_quick_photos[_current_quick_index];
 
     if (!currentPhoto) {
-        wrapper.style.backgroundColor = item.Hex_Code || '#CCCCCC';
+        wrapper.style.backgroundColor = item.Hex_Code || 'var(--md-sys-color-outline-variant)';
         wrapper.innerHTML = `
             <button id="btn-quick-prev" class="quick-nav-btn prev" style="display:none;"><span class="material-icons-round">chevron_left</span></button>
-            <span class="material-icons-round" style="font-size: 80px; color: white; opacity: 0.3;">palette</span>
+            <span class="material-icons-round" style="font-size: 80px; color: var(--md-sys-color-surface); opacity: 0.3;">palette</span>
             <button id="btn-quick-next" class="quick-nav-btn next" style="display:none;"><span class="material-icons-round">chevron_right</span></button>
             <div id="quick-photo-indicators" class="photo-indicators"></div>
         `;
     } else {
-        wrapper.style.backgroundColor = '#111';
+        wrapper.style.backgroundColor = 'var(--md-sys-color-on-surface)';
         let img = document.getElementById('quick-zoom-image');
         if (!img) {
             wrapper.innerHTML = `

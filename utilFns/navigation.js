@@ -198,11 +198,18 @@ window.addEventListener('popstate', (e) => {
         return;
     }
 
-    // 4. Priority: Handle Settings Sub-panels (Local state check)
-    const settingsSubPanels = ['categorySettings', 'billSettings', 'backupSettings', 'stockSettings', 'servicesSettings'];
-    if (settingsSubPanels.includes(state.currentScreen)) {
-        state.currentScreen = 'settings';
-        if (typeof window.showSettingsSection === 'function') window.showSettingsSection('home');
+    // 4. Priority: Handle Settings Sub-panels
+    if (e.state && e.state.settingsPanel) {
+        switchViewLogic('settings', {
+            renderDashboard: window.renderDashboard,
+            renderOrders: window.renderOrders,
+            renderCategoryDropdowns: window.renderCategoryDropdowns,
+            handleCategorySelect: window.handleCategorySelect,
+            showSettingsSection: window.showSettingsSection
+        }, true);
+        if (typeof window.showSettingsSection === 'function') {
+            window.showSettingsSection(e.state.settingsPanel, true);
+        }
         setTimeout(() => { isNavigating = false; }, 50);
         return;
     }

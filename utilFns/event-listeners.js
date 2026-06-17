@@ -583,7 +583,7 @@ function attachAllListeners() {
 
     if (document.getElementById('btn-shade-add-manual')) {
         document.getElementById('btn-shade-add-manual').onclick = () => {
-            const hex = document.getElementById('shade-manual-pick-hex') ? document.getElementById('shade-manual-pick-hex').innerText : '#000000';
+            const hex = document.getElementById('shade-manual-pick-hex') ? document.getElementById('shade-manual-pick-hex').innerText : 'var(--md-sys-color-on-surface)';
             if (typeof state !== 'undefined' && state.tempExtractedColors) {
                 state.tempExtractedColors.push({ hex, id: Date.now() });
                 if (typeof renderExtractedColorManagement === 'function') renderExtractedColorManagement();
@@ -630,7 +630,9 @@ let tempAddState = {
 };
 
 function resetTempAddState() {
-    tempAddState = { photos: [], originalPhoto: null, Photo: null };
+    tempAddState.photos = [];
+    tempAddState.originalPhoto = null;
+    tempAddState.Photo = null;
     if (typeof renderAddGallery === 'function') renderAddGallery(tempAddState, renderDashboard);
 }
 
@@ -789,7 +791,7 @@ function attachFormListeners() {
                 Category: category,
                 Manual_Code: document.getElementById('add-id-code')?.value || '',
                 Color_Name: document.getElementById('add-item-name')?.value || '',
-                Hex_Code: document.getElementById('add-hex')?.value || '#CCCCCC',
+                Hex_Code: document.getElementById('add-hex')?.value || 'var(--md-sys-color-outline-variant)',
                 iconPreference: document.getElementById('add-photo-toggle')?.checked ? 'photo' : 'color',
                 Stock_Quantity: totalStock,
                 Unit: document.getElementById('add-unit')?.value || 'Meter',
@@ -840,7 +842,7 @@ function attachFormListeners() {
                     Category: document.getElementById('edit-category').value,
                     Manual_Code: document.getElementById('edit-id-code')?.value || '',
                     Color_Name: document.getElementById('edit-item-name')?.value || '',
-                    Hex_Code: document.getElementById('edit-hex')?.value || '#CCCCCC',
+                    Hex_Code: document.getElementById('edit-hex')?.value || 'var(--md-sys-color-outline-variant)',
                     Stock_Quantity: finalStock,
                     Unit: document.getElementById('edit-unit')?.value || 'Meter',
                     Meters_Per_Roll: mpr,

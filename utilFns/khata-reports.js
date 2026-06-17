@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Khata Reports & Sharing Logic
  * Handles generating PDF ledgers and sending WhatsApp reminders.
  */
@@ -28,7 +28,7 @@ window.generateLedgerHTML = (party) => {
         
         // Add itemized breakdown if available
         if (t.items && t.items.length > 0) {
-            detailsHtml += `<ul style="margin: 0; padding-left: 16px; font-size: 11px; color: #555;">`;
+            detailsHtml += `<ul style="margin: 0; padding-left: 16px; font-size: 11px; color: var(--md-sys-color-on-surface-variant);">`;
             t.items.forEach(item => {
                 const qtyStr = item.qty ? `${item.qty} ${item.unit || 'pcs'}` : '';
                 const priceStr = item.price ? `x ₹${item.price}` : '';
@@ -38,37 +38,37 @@ window.generateLedgerHTML = (party) => {
         }
         
         txnsHtml += `
-            <tr style="border-bottom: 1px solid #ddd; vertical-align: top;">
-                <td style="padding: 12px 10px; font-size: 12px; color: #555;">${dateStr}</td>
+            <tr style="border-bottom: 1px solid var(--md-sys-color-outline-variant); vertical-align: top;">
+                <td style="padding: 12px 10px; font-size: 12px; color: var(--md-sys-color-on-surface-variant);">${dateStr}</td>
                 <td style="padding: 12px 10px; font-size: 13px;">${detailsHtml}</td>
-                <td style="padding: 12px 10px; font-size: 14px; text-align: right; color: #dc3545; font-weight: 500;">${isGave ? '₹' + t.amount : '-'}</td>
-                <td style="padding: 12px 10px; font-size: 14px; text-align: right; color: #28a745; font-weight: 500;">${!isGave ? '₹' + t.amount : '-'}</td>
+                <td style="padding: 12px 10px; font-size: 14px; text-align: right; color: var(--custom-color-danger); font-weight: 500;">${isGave ? '₹' + t.amount : '-'}</td>
+                <td style="padding: 12px 10px; font-size: 14px; text-align: right; color: var(--custom-color-success); font-weight: 500;">${!isGave ? '₹' + t.amount : '-'}</td>
             </tr>
         `;
     });
 
     const shopName = typeof SettingsService !== 'undefined' ? SettingsService.getShopName() : 'TailorStock';
     const html = `
-        <div style="padding: 30px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; max-width: 800px; margin: 0 auto;">
-            <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px;">
+        <div style="padding: 30px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--md-sys-color-on-surface); max-width: 800px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid var(--md-sys-color-on-surface); padding-bottom: 20px;">
                 <h1 style="margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 2px;">${shopName} Ledger Report</h1>
-                <p style="margin: 5px 0 0; color: #666;">Generated on ${new Date().toLocaleDateString('en-IN')}</p>
+                <p style="margin: 5px 0 0; color: var(--md-sys-color-on-surface-variant);">Generated on ${new Date().toLocaleDateString('en-IN')}</p>
             </div>
             
-            <div style="display: flex; justify-content: space-between; margin-bottom: 30px; background: #f8f9fa; padding: 20px; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 30px; background: var(--md-sys-color-surface-container); padding: 20px; border-radius: 8px;">
                 <div>
-                    <h3 style="margin: 0 0 5px; font-size: 18px; color: #333;">${party.name}</h3>
-                    <p style="margin: 0; font-size: 14px; color: #666;">${party.phone || ''} | ${party.type.toUpperCase()}</p>
+                    <h3 style="margin: 0 0 5px; font-size: 18px; color: var(--md-sys-color-on-surface);">${party.name}</h3>
+                    <p style="margin: 0; font-size: 14px; color: var(--md-sys-color-on-surface-variant);">${party.phone || ''} | ${party.type.toUpperCase()}</p>
                 </div>
                 <div style="text-align: right;">
-                    <p style="margin: 0 0 5px; font-size: 12px; text-transform: uppercase; color: #666; font-weight: bold;">Net Balance</p>
-                    <h2 style="margin: 0; font-size: 20px; color: ${totalGiven > totalGot ? '#dc3545' : (totalGot > totalGiven ? '#28a745' : '#333')};">${balanceText}</h2>
+                    <p style="margin: 0 0 5px; font-size: 12px; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); font-weight: bold;">Net Balance</p>
+                    <h2 style="margin: 0; font-size: 20px; color: ${totalGiven > totalGot ? 'var(--custom-color-danger)' : (totalGot > totalGiven ? 'var(--custom-color-success)' : 'var(--md-sys-color-on-surface)')};">${balanceText}</h2>
                 </div>
             </div>
 
             <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
                 <thead>
-                    <tr style="background: #333; color: white;">
+                    <tr style="background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface);">
                         <th style="padding: 12px 10px; text-align: left; font-size: 12px; text-transform: uppercase;">Date</th>
                         <th style="padding: 12px 10px; text-align: left; font-size: 12px; text-transform: uppercase;">Transaction Details</th>
                         <th style="padding: 12px 10px; text-align: right; font-size: 12px; text-transform: uppercase;">Billed Amount</th>
@@ -76,13 +76,13 @@ window.generateLedgerHTML = (party) => {
                     </tr>
                 </thead>
                 <tbody>
-                    ${txnsHtml || '<tr><td colspan="4" style="padding: 20px; text-align: center; color: #888;">No transactions found.</td></tr>'}
+                    ${txnsHtml || '<tr><td colspan="4" style="padding: 20px; text-align: center; color: var(--md-sys-color-outline);">No transactions found.</td></tr>'}
                 </tbody>
                 <tfoot>
-                    <tr style="background: #f8f9fa; font-weight: bold;">
+                    <tr style="background: var(--md-sys-color-surface-container); font-weight: bold;">
                         <td colspan="2" style="padding: 12px 10px; text-align: right;">Grand Total</td>
-                        <td style="padding: 12px 10px; text-align: right; color: #dc3545;">₹${totalGiven}</td>
-                        <td style="padding: 12px 10px; text-align: right; color: #28a745;">₹${totalGot}</td>
+                        <td style="padding: 12px 10px; text-align: right; color: var(--custom-color-danger);">₹${totalGiven}</td>
+                        <td style="padding: 12px 10px; text-align: right; color: var(--custom-color-success);">₹${totalGot}</td>
                     </tr>
                 </tfoot>
             </table>

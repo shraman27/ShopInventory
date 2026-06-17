@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Inventory Management UI Logic
  * Handles rendering the dashboard, order list, and item cards.
  */
@@ -70,7 +70,7 @@ function createItemCardHTML(item, isOrderView = false) {
     const subZoomAction = isOrderView ? '' : 'data-action="sub-quick-zoom"';
 
     if (hasVariants || preferColor) {
-        const swatchStyle = `background-color: ${item.Hex_Code || '#CCCCCC'};`;
+        const swatchStyle = `background-color: ${item.Hex_Code || 'var(--md-sys-color-outline-variant)'};`;
         mediaSlotHTML = `
             <div class="media-slot media-slot-variant" ${zoomAction} data-id="${item.id}" style="${swatchStyle}" title="${isOrderView ? '' : 'View Details'}">
                 ${(item.Photo && !preferColor) ? `<div class="media-icon-img" style="background-image: url('${item.Photo}'); width:100%; height:100%; border-radius:50%; background-size:cover;"></div>` : ''}
@@ -84,7 +84,7 @@ function createItemCardHTML(item, isOrderView = false) {
                 </div>
             `;
         } else {
-            const swatchStyle = `background-color: ${item.Hex_Code || '#CCCCCC'};`;
+            const swatchStyle = `background-color: ${item.Hex_Code || 'var(--md-sys-color-outline-variant)'};`;
             mediaSlotHTML = `
                 <div class="media-slot media-slot-variant media-slot-no-variant" ${zoomAction} data-id="${item.id}" style="${swatchStyle}" title="${isOrderView ? '' : 'No photo set. Color shown as fallback. Click to add photo.'}"></div>
             `;
@@ -102,7 +102,7 @@ function createItemCardHTML(item, isOrderView = false) {
             const index = si.originalIndex !== undefined ? si.originalIndex : listIndex;
             const rowKey = `${item.id}-${index}`;
             const isSelected = state.selectedShades.has(rowKey);
-            let swatchHTML = `<div class="sub-item-swatch" style="background-color: ${si.hex_code || '#FF0000'};" ${subZoomAction} data-id="${item.id}" data-sub-index="${index}"></div>`;
+            let swatchHTML = `<div class="sub-item-swatch" style="background-color: ${si.hex_code || 'var(--custom-color-danger)'};" ${subZoomAction} data-id="${item.id}" data-sub-index="${index}"></div>`;
             if (si.photo) {
                 swatchHTML = `<div class="sub-item-swatch has-photo" ${subZoomAction} data-id="${item.id}" data-sub-index="${index}"><img src="${si.photo}"></div>`;
             }
@@ -340,10 +340,10 @@ function openEditModal(id, callbacks = {}) {
     document.getElementById('edit-category').value = item.Category || '';
     document.getElementById('edit-id-code').value = item.Manual_Code || '';
     document.getElementById('edit-item-name').value = item.Color_Name || '';
-    document.getElementById('edit-hex').value = item.Hex_Code || '#FF0000';
+    document.getElementById('edit-hex').value = item.Hex_Code || 'var(--custom-color-danger)';
 
     const hexDisplay = document.getElementById('edit-hex-display');
-    if (hexDisplay) hexDisplay.textContent = (item.Hex_Code || '#FF0000').toUpperCase();
+    if (hexDisplay) hexDisplay.textContent = (item.Hex_Code || 'var(--custom-color-danger)').toUpperCase();
 
     // Populate Pricing & Stock Alerts
     const retailEl = document.getElementById('edit-retail-price');
@@ -440,9 +440,9 @@ function renderEditShadesList(item) {
     listEl.innerHTML = item.subItems.map((si, index) => `
         <div class="shade-edit-row" data-photo="${si.photo || ''}" data-photos='${JSON.stringify(si.photos || (si.photo ? [si.photo] : []))}'>
             <div class="shade-edit-info">
-                <label class="shade-edit-swatch" style="cursor: pointer; border: 1px solid #000000; box-shadow: 0 3px 8px rgba(0,0,0,0.1); border-radius: 50%; overflow: hidden; position: relative; display: block; margin: 0;">
-                    <input type="color" class="shade-color-picker" value="${si.hex_code || '#CCCCCC'}" style="opacity: 0; position: absolute; width:100%; height:100%; left:0; top:0; cursor:pointer;" onchange="window.updateSubItemColor('${item.id}', ${index}, this.value)">
-                    <div class="color-display" style="width: 100%; height: 100%; background-color: ${si.hex_code || '#CCCCCC'};"></div>
+                <label class="shade-edit-swatch" style="cursor: pointer; border: 1px solid var(--md-sys-color-on-surface); box-shadow: 0 3px 8px rgba(0,0,0,0.1); border-radius: 50%; overflow: hidden; position: relative; display: block; margin: 0;">
+                    <input type="color" class="shade-color-picker" value="${si.hex_code || 'var(--md-sys-color-outline-variant)'}" style="opacity: 0; position: absolute; width:100%; height:100%; left:0; top:0; cursor:pointer;" onchange="window.updateSubItemColor('${item.id}', ${index}, this.value)">
+                    <div class="color-display" style="width: 100%; height: 100%; background-color: ${si.hex_code || 'var(--md-sys-color-outline-variant)'};"></div>
                 </label>
                 <input type="text" class="shade-name" value="${si.name}" style="border:none; background:transparent; font-size:14px; font-weight:500; font-family:inherit; padding:0; height:auto; width:120px;" onchange="window.updateSubItemName('${item.id}', ${index}, this.value)">
             </div>

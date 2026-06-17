@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Tailoring Services UI & Logic
  * Handles multi-item carts, professional UI cards, and ticket management.
  */
@@ -192,7 +192,7 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
                     <span style="font-size:16px;">⏳</span>
                     <div>
                         <div style="font-size:20px; font-weight:900; color:var(--md-sys-color-error); line-height:1;">${pendingCount}</div>
-                        <div style="font-size:8px; font-weight:700; color:${activeServiceStatus === 'Pending' ? 'var(--md-sys-color-error)' : '#999'}; text-transform:uppercase; letter-spacing:0.3px;">Pending</div>
+                        <div style="font-size:8px; font-weight:700; color:${activeServiceStatus === 'Pending' ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-outline)'}; text-transform:uppercase; letter-spacing:0.3px;">Pending</div>
                     </div>
                 </div>
                 <div style="width:1px; height:24px; background:var(--md-sys-color-outline-variant); opacity:0.3;"></div>
@@ -200,8 +200,8 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
                     style="display:flex; align-items:center; gap:6px; flex:1; justify-content:center; cursor:pointer; padding:6px 2px; border-radius:10px; transition:all 0.2s; ${activeServiceStatus === 'Ready' ? 'background:rgba(56, 142, 60, 0.1);' : ''}">
                     <span style="font-size:16px;">✅</span>
                     <div>
-                        <div style="font-size:20px; font-weight:900; color:#388e3c; line-height:1;">${readyCount}</div>
-                        <div style="font-size:8px; font-weight:700; color:${activeServiceStatus === 'Ready' ? '#388e3c' : '#999'}; text-transform:uppercase; letter-spacing:0.3px;">Ready</div>
+                        <div style="font-size:20px; font-weight:900; color:var(--custom-color-success); line-height:1;">${readyCount}</div>
+                        <div style="font-size:8px; font-weight:700; color:${activeServiceStatus === 'Ready' ? 'var(--custom-color-success)' : 'var(--md-sys-color-outline)'}; text-transform:uppercase; letter-spacing:0.3px;">Ready</div>
                     </div>
                 </div>
                 <div style="width:1px; height:24px; background:var(--md-sys-color-outline-variant); opacity:0.3;"></div>
@@ -209,15 +209,15 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
                     style="display:flex; align-items:center; gap:6px; flex:1; justify-content:center; cursor:pointer; padding:6px 2px; border-radius:10px; transition:all 0.2s; ${activeServiceStatus === 'Delivered' ? 'background:rgba(21, 101, 192, 0.1);' : ''}">
                     <span style="font-size:16px;">📦</span>
                     <div>
-                        <div style="font-size:20px; font-weight:900; color:#1565c0; line-height:1;">${deliveredCount}</div>
-                        <div style="font-size:8px; font-weight:700; color:${activeServiceStatus === 'Delivered' ? '#1565c0' : '#999'}; text-transform:uppercase; letter-spacing:0.3px;">Done</div>
+                        <div style="font-size:20px; font-weight:900; color:var(--custom-color-info); line-height:1;">${deliveredCount}</div>
+                        <div style="font-size:8px; font-weight:700; color:${activeServiceStatus === 'Delivered' ? 'var(--custom-color-info)' : 'var(--md-sys-color-outline)'}; text-transform:uppercase; letter-spacing:0.3px;">Done</div>
                     </div>
                 </div>
             </div>
             <div style="width:1.5px; height:36px; background:var(--md-sys-color-outline-variant); opacity:0.4; margin:0 6px;"></div>
             <div style="text-align:center; min-width:65px; padding:2px 0;">
                 <div style="font-size:14px; font-weight:900; color:var(--md-sys-color-error); line-height:1;">₹${totalDue.toLocaleString()}</div>
-                <div style="font-size:7px; font-weight:800; color:#aaa; text-transform:uppercase; letter-spacing:1px; margin-top:2px;">TOTAL DUE</div>
+                <div style="font-size:7px; font-weight:800; color:var(--md-sys-color-outline); text-transform:uppercase; letter-spacing:1px; margin-top:2px;">TOTAL DUE</div>
             </div>
         `;
     }
@@ -256,8 +256,8 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
     filteredTickets.forEach(t => {
         const isUnpaid = t.paymentStatus === 'Unpaid';
         const isPartiallyPaid = t.paymentStatus === 'Partially Paid';
-        const paymentColor = isUnpaid ? 'var(--md-sys-color-error)' : (isPartiallyPaid ? '#f57c00' : '#388e3c');
-        const paymentBg = isUnpaid ? 'var(--md-sys-color-error-container)' : (isPartiallyPaid ? '#fff3e0' : '#e8f5e9');
+        const paymentColor = isUnpaid ? 'var(--md-sys-color-error)' : (isPartiallyPaid ? 'var(--custom-color-warning)' : 'var(--custom-color-success)');
+        const paymentBg = isUnpaid ? 'var(--md-sys-color-error-container)' : (isPartiallyPaid ? 'var(--custom-color-warning-container)' : 'var(--custom-color-success-container)');
 
         const dueDt = t.dueDate ? new Date(t.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'No date';
 
@@ -268,14 +268,14 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
         const photoHtml = t.photos && t.photos.length > 0
             ? `<div style="position:relative; width:42px; height:42px; flex-shrink:0;">
                  <img src="${t.photos[0]}" style="width:100%; height:100%; border-radius:10px; object-fit: cover; border: 1px solid rgba(0,0,0,0.08);" />
-                 ${t.photos.length > 1 ? `<div style="position:absolute; bottom:-3px; right:-3px; background:var(--md-sys-color-primary); color:white; font-size:8px; font-weight:800; padding:1px 4px; border-radius:6px; border:1.5px solid white;">+${t.photos.length - 1}</div>` : ''}
+                 ${t.photos.length > 1 ? `<div style="position:absolute; bottom:-3px; right:-3px; background:var(--md-sys-color-primary); color:var(--md-sys-color-surface); font-size:8px; font-weight:800; padding:1px 4px; border-radius:6px; border:1.5px solid var(--md-sys-color-surface);">+${t.photos.length - 1}</div>` : ''}
                </div>`
             : `<div style="width: 42px; height: 42px; border-radius: 10px; background: var(--md-sys-color-surface-container); display: flex; align-items: center; justify-content: center; border: 1px dashed var(--md-sys-color-outline-variant); flex-shrink:0;">
                  <span class="material-icons-round" style="color: var(--md-sys-color-outline); font-size: 18px;">photo</span>
                </div>`;
 
         html += `
-            <div class="service-card" style="margin-bottom: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--md-sys-color-outline-variant); background: white; transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden;" onclick="window.viewServiceTicket('${t.id}')">
+            <div class="service-card" style="margin-bottom: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden;" onclick="window.viewServiceTicket('${t.id}')">
                 <!-- Header: ID & Status -->
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                     <div style="display: flex; align-items: center; gap: 5px;">
@@ -283,7 +283,7 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
                         <span style="font-size: 9px; font-weight: 700; color: ${paymentColor}; background: ${paymentBg}; padding: 2px 6px; border-radius: 6px; text-transform: uppercase;">${t.paymentStatus}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 3px;">
-                        <span style="font-size: 9px; color: #888; font-weight: 600;">Due:</span>
+                        <span style="font-size: 9px; color: var(--md-sys-color-outline); font-weight: 600;">Due:</span>
                         <span style="font-size: 11px; color: var(--md-sys-color-primary); font-weight: 700;">${dueDt}</span>
                     </div>
                 </div>
@@ -292,12 +292,12 @@ window.renderServiceJobs = (searchQuery = '', dateFilter = window.serviceDateFil
                 <div style="display: flex; gap: 10px; align-items: center;">
                     ${photoHtml}
                     <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 14px; font-weight: 800; color: #121212; letter-spacing: -0.1px;">${t.customerName}</div>
-                        <div style="font-size: 11px; color: #666; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${itemsSummary}</div>
+                        <div style="font-size: 14px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.1px;">${t.customerName}</div>
+                        <div style="font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; var(--md-sys-color-surface)-space: nowrap;">${itemsSummary}</div>
                     </div>
                     <div style="text-align: right;">
-                        <div style="font-size: 15px; font-weight: 900; color: #000;">₹${t.totalAmount}</div>
-                        ${t.balance > 0 ? `<div style="font-size: 9px; color: #d32f2f; font-weight: 700;">Due: ₹${t.balance}</div>` : `<div style="font-size: 9px; color: #2e7d32; font-weight: 700; display:flex; align-items:center; justify-content:flex-end; gap:2px;"><span class="material-icons-round" style="font-size:9px;">verified</span> PAID</div>`}
+                        <div style="font-size: 15px; font-weight: 900; color: var(--md-sys-color-on-surface);">₹${t.totalAmount}</div>
+                        ${t.balance > 0 ? `<div style="font-size: 9px; color: var(--custom-color-danger); font-weight: 700;">Due: ₹${t.balance}</div>` : `<div style="font-size: 9px; color: var(--custom-color-success); font-weight: 700; display:flex; align-items:center; justify-content:flex-end; gap:2px;"><span class="material-icons-round" style="font-size:9px;">verified</span> PAID</div>`}
                     </div>
                 </div>
 
@@ -602,15 +602,15 @@ function renderServiceCart() {
     serviceCart.forEach((item, index) => {
         const itemTotal = item.price * (item.qty || 1);
         total += itemTotal;
-        const noteHtml = item.note ? `<div style="font-size: 11px; color: #666; margin-top: 2px;">Note: ${item.note}</div>` : '';
+        const noteHtml = item.note ? `<div style="font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 2px;">Note: ${item.note}</div>` : '';
         list.innerHTML += `
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; background: white; padding: 8px 12px; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; background: var(--md-sys-color-surface); padding: 8px 12px; border-radius: 8px;">
                 <div style="flex: 1;">
                     <div style="font-weight: 500;">${item.description} (x${item.qty || 1})</div>
                     ${noteHtml}
                 </div>
                 <div style="font-weight: bold; margin: 0 12px;">₹${itemTotal}</div>
-                <button class="btn-icon-only" onclick="window.removeServiceFromCart(${index})" style="color: #dc3545; min-width: 24px;">
+                <button class="btn-icon-only" onclick="window.removeServiceFromCart(${index})" style="color: var(--custom-color-danger); min-width: 24px;">
                     <span class="material-icons-round" style="font-size: 18px;">remove_circle_outline</span>
                 </button>
             </div>
@@ -644,11 +644,11 @@ window.calcServiceBalance = () => {
         balanceAmt.textContent = `₹${bal}`;
 
         if (bal === 0 && total > 0) {
-            balanceCont.style.background = '#e8f5e9';
-            balanceCont.style.borderColor = '#c8e6c9';
-            balanceAmt.style.color = '#2e7d32';
+            balanceCont.style.background = 'var(--custom-color-success-container)';
+            balanceCont.style.borderColor = 'var(--custom-color-success-container)';
+            balanceAmt.style.color = 'var(--custom-color-success)';
             balanceLabel.textContent = 'FULL PAYMENT RECEIVED';
-            balanceLabel.style.color = '#2e7d32';
+            balanceLabel.style.color = 'var(--custom-color-success)';
         } else {
             balanceCont.style.background = 'var(--md-sys-color-error-container)';
             balanceCont.style.borderColor = 'rgba(179, 38, 30, 0.1)';
@@ -709,7 +709,7 @@ function renderPhotoThumbnail(b64, index) {
     thumb.style.height = '80px';
     thumb.style.objectFit = 'cover';
     thumb.style.borderRadius = '12px';
-    thumb.style.border = '2px solid white';
+    thumb.style.border = '2px solid var(--md-sys-color-surface)';
     thumb.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
     thumb.style.cursor = 'pointer';
     thumb.onclick = () => window.showServicePhoto(b64);
@@ -722,9 +722,9 @@ function renderPhotoThumbnail(b64, index) {
     delBtn.style.width = '24px';
     delBtn.style.height = '24px';
     delBtn.style.borderRadius = '12px';
-    delBtn.style.background = '#dc3545';
-    delBtn.style.color = 'white';
-    delBtn.style.border = '2px solid white';
+    delBtn.style.background = 'var(--custom-color-danger)';
+    delBtn.style.color = 'var(--md-sys-color-surface)';
+    delBtn.style.border = '2px solid var(--md-sys-color-surface)';
     delBtn.style.display = 'flex';
     delBtn.style.alignItems = 'center';
     delBtn.style.justifyContent = 'center';
@@ -795,20 +795,20 @@ window.viewServiceTicket = (id) => {
     let itemsList = '';
     (ticket.items || []).forEach(it => {
         const itemTotal = it.price * (it.qty || 1);
-        const noteStr = it.note ? ` <span style="color: #666; font-size: 12px;">(Note: ${it.note})</span>` : '';
-        itemsList += `<div style="font-size: 14px; margin-top: 6px; padding-bottom: 6px; border-bottom: 1px dashed #eee;">
+        const noteStr = it.note ? ` <span style="color: var(--md-sys-color-on-surface-variant); font-size: 12px;">(Note: ${it.note})</span>` : '';
+        itemsList += `<div style="font-size: 14px; margin-top: 6px; padding-bottom: 6px; border-bottom: 1px dashed var(--md-sys-color-surface-variant);">
             <div style="font-weight: 500;">• ${it.description} <span style="color: var(--md-sys-color-primary);">x${it.qty || 1}</span></div>
             <div style="margin-left: 12px;">₹${itemTotal} ${noteStr}</div>
         </div>`;
     });
-    if (!itemsList) itemsList = '<div style="color: #888; font-size: 13px;">No items recorded.</div>';
+    if (!itemsList) itemsList = '<div style="color: var(--md-sys-color-outline); font-size: 13px;">No items recorded.</div>';
     document.getElementById('td-item-desc').innerHTML = itemsList;
 
     document.getElementById('td-due-date').textContent = ticket.dueDate ? `Due: ${new Date(ticket.dueDate).toLocaleDateString('en-IN')}` : '';
 
     const badge = document.getElementById('td-status-badge');
     badge.textContent = ticket.status.toUpperCase();
-    badge.style.background = ticket.status === 'Ready' ? '#ffc107' : (ticket.status === 'Delivered' ? '#28a745' : '#eee');
+    badge.style.background = ticket.status === 'Ready' ? 'var(--custom-color-warning)' : (ticket.status === 'Delivered' ? 'var(--custom-color-success)' : 'var(--md-sys-color-surface-variant)');
 
     // Photos
     const photoContainer = document.getElementById('td-photos-container');
@@ -840,28 +840,28 @@ window.viewServiceTicket = (id) => {
             <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
                 <button class="btn-primary" style="width: 100%; height: 52px; border-radius: 16px; font-weight: 800; font-size: 15px; background: var(--md-sys-color-primary); box-shadow: 0 4px 12px rgba(103, 80, 164, 0.25);" onclick="window.updateTicketStatus('${ticket.id}', 'Ready')">Mark as Ready</button>
                 <div style="display: flex; gap: 10px;">
-                    <button class="btn-secondary" style="flex: 1; height: 48px; border-radius: 16px; background: #f0f0f0; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; color: #444; font-weight: 700; font-size: 14px;" onclick="window.closeModal('ticket-details-modal'); window.openNewServiceModal('${ticket.id}')">
+                    <button class="btn-secondary" style="flex: 1; height: 48px; border-radius: 16px; background: var(--md-sys-color-surface-variant); border: none; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--md-sys-color-on-surface); font-weight: 700; font-size: 14px;" onclick="window.closeModal('ticket-details-modal'); window.openNewServiceModal('${ticket.id}')">
                         <span class="material-icons-round" style="font-size: 20px;">edit</span>
                         Edit Service
                     </button>
-                    <button class="btn-secondary" style="width: 52px; height: 48px; border-radius: 16px; padding: 0; background: #e3f2fd; border: none; color: #1976d2;" onclick="window.sendServiceWhatsApp('${ticket.id}', 'deposit')">
+                    <button class="btn-secondary" style="width: 52px; height: 48px; border-radius: 16px; padding: 0; background: var(--custom-color-info-container); border: none; color: var(--custom-color-info);" onclick="window.sendServiceWhatsApp('${ticket.id}', 'deposit')">
                         <span class="material-icons-round" style="font-size: 24px;">chat</span>
                     </button>
                 </div>
             </div>
-            <button class="btn-danger" style="width: 100%; height: 44px; border-radius: 16px; font-size: 13px; font-weight: 600; background: none; color: #dc3545; border: 1.5px solid #dc3545; opacity: 0.7;" onclick="window.deleteServiceTicket('${ticket.id}')">Delete Service Ticket</button>
+            <button class="btn-danger" style="width: 100%; height: 44px; border-radius: 16px; font-size: 13px; font-weight: 600; background: none; color: var(--custom-color-danger); border: 1.5px solid var(--custom-color-danger); opacity: 0.7;" onclick="window.deleteServiceTicket('${ticket.id}')">Delete Service Ticket</button>
         `;
     } else if (ticket.status === 'Ready') {
         actions.innerHTML = `
-            <button class="btn-primary" style="width: 100%; height: 56px; border-radius: 18px; font-weight: 800; font-size: 16px; margin-bottom: 12px; background: #2e7d32; box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);" onclick="window.deliverTicket('${ticket.id}')">Deliver & Settle</button>
+            <button class="btn-primary" style="width: 100%; height: 56px; border-radius: 18px; font-weight: 800; font-size: 16px; margin-bottom: 12px; background: var(--custom-color-success); box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);" onclick="window.deliverTicket('${ticket.id}')">Deliver & Settle</button>
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <div style="display: flex; gap: 10px;">
-                    <button class="btn-secondary" style="flex: 1; height: 48px; border-radius: 14px; font-size: 13px; font-weight: 700; background: #f5f5f5; border: none;" onclick="window.updateTicketStatus('${ticket.id}', 'Pending')">Back to Pending</button>
-                    <button class="btn-secondary" style="width: 52px; height: 48px; border-radius: 14px; padding: 0; background: #e8f5e9; border: none; color: #2e7d32;" onclick="window.sendServiceWhatsApp('${ticket.id}', 'ready')">
+                    <button class="btn-secondary" style="flex: 1; height: 48px; border-radius: 14px; font-size: 13px; font-weight: 700; background: var(--md-sys-color-surface-container); border: none;" onclick="window.updateTicketStatus('${ticket.id}', 'Pending')">Back to Pending</button>
+                    <button class="btn-secondary" style="width: 52px; height: 48px; border-radius: 14px; padding: 0; background: var(--custom-color-success-container); border: none; color: var(--custom-color-success);" onclick="window.sendServiceWhatsApp('${ticket.id}', 'ready')">
                         <span class="material-icons-round" style="font-size: 24px;">chat</span>
                     </button>
                 </div>
-                <button class="btn-secondary" style="width: 100%; height: 48px; border-radius: 16px; background: #f0f0f0; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; color: #444; font-weight: 700; font-size: 14px;" onclick="window.closeModal('ticket-details-modal'); window.openNewServiceModal('${ticket.id}')">
+                <button class="btn-secondary" style="width: 100%; height: 48px; border-radius: 16px; background: var(--md-sys-color-surface-variant); border: none; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--md-sys-color-on-surface); font-weight: 700; font-size: 14px;" onclick="window.closeModal('ticket-details-modal'); window.openNewServiceModal('${ticket.id}')">
                     <span class="material-icons-round" style="font-size: 20px;">edit</span>
                     Edit Service
                 </button>
@@ -869,8 +869,8 @@ window.viewServiceTicket = (id) => {
         `;
     } else {
         actions.innerHTML = `
-            <div style="text-align: center; color: #555; font-weight: 700; font-size: 14px; padding: 20px; background: #f8f9fa; border-radius: 20px; border: 1.5px dashed #ddd; margin-top: 10px; margin-bottom: 12px;">Ticket Delivered successfully.</div>
-            <button class="btn-secondary" style="width: 100%; height: 52px; border-radius: 16px; background: #e8f5e9; border: none; color: #2e7d32; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;" onclick="window.sendServiceWhatsApp('${ticket.id}', 'delivered')">
+            <div style="text-align: center; color: var(--md-sys-color-on-surface-variant); font-weight: 700; font-size: 14px; padding: 20px; background: var(--md-sys-color-surface-container); border-radius: 20px; border: 1.5px dashed var(--md-sys-color-outline-variant); margin-top: 10px; margin-bottom: 12px;">Ticket Delivered successfully.</div>
+            <button class="btn-secondary" style="width: 100%; height: 52px; border-radius: 16px; background: var(--custom-color-success-container); border: none; color: var(--custom-color-success); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;" onclick="window.sendServiceWhatsApp('${ticket.id}', 'delivered')">
                 <span class="material-icons-round">chat</span>
                 Send Delivery Receipt
             </button>
@@ -1042,22 +1042,22 @@ window.renderServiceCatalog = (searchQuery = '') => {
     const filtered = catalog.filter(item => item.name.toLowerCase().includes(query));
 
     if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align: center; color: #888; margin-top: 20px;">No matching services found.</div>`;
+        container.innerHTML = `<div style="text-align: center; color: var(--md-sys-color-outline); margin-top: 20px;">No matching services found.</div>`;
         return;
     }
 
     filtered.forEach((item) => {
         container.innerHTML += `
-            <div style="background: white; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); margin-bottom: 2px;">
+            <div style="background: var(--md-sys-color-surface); padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); margin-bottom: 2px;">
                 <div>
-                    <div style="font-weight: 700; color: #1a1a1a; font-size: 14px;">${item.name}</div>
-                    <div style="font-size: 12px; color: #666; margin-top: 1px; font-weight: 500;">Default: ₹${item.defaultPrice}</div>
+                    <div style="font-weight: 700; color: var(--md-sys-color-on-surface); font-size: 14px;">${item.name}</div>
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-top: 1px; font-weight: 500;">Default: ₹${item.defaultPrice}</div>
                 </div>
                 <div style="display: flex; gap: 4px;">
                     <button class="btn-icon-only" onclick="window.editServiceCatalogItem('${item.id}')" style="color: var(--md-sys-color-primary); width: 32px; height: 32px; padding: 0;">
                         <span class="material-icons-round" style="font-size: 18px;">edit</span>
                     </button>
-                    <button class="btn-icon-only" onclick="window.deleteServiceCatalogItem('${item.id}')" style="color: #dc3545; width: 32px; height: 32px; padding: 0;">
+                    <button class="btn-icon-only" onclick="window.deleteServiceCatalogItem('${item.id}')" style="color: var(--custom-color-danger); width: 32px; height: 32px; padding: 0;">
                         <span class="material-icons-round" style="font-size: 18px;">delete</span>
                     </button>
                 </div>

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Billing Logic
  * Manages Quick Bill (rush, no stock deduct) and Advance Bill (live stock deduct) modes,
  * as well as the meter/centimeter calculator.
@@ -392,7 +392,7 @@ window.renderBillPartyList = (query = '') => {
         const item = document.createElement('div');
         item.className = 'srv-item';
         item.innerHTML = `
-            <span>${p.name} <span style="font-size: 11px; color: #888; margin-left: 4px;">${p.phone ? '(' + p.phone + ')' : ''}</span></span>
+            <span>${p.name} <span style="font-size: 11px; color: var(--md-sys-color-outline); margin-left: 4px;">${p.phone ? '(' + p.phone + ')' : ''}</span></span>
             <span class="price-tag" style="margin-left: 8px;">${balStr || 'Settled'}</span>
         `;
         item.onclick = (e) => {
@@ -696,7 +696,7 @@ function renderQuickBillCart() {
         }
 
         return `
-            <div class="cart-item" style="padding: 14px; border-bottom: 1px solid var(--md-sys-color-outline-variant); display: flex; justify-content: space-between; align-items: flex-start; background: white;">
+            <div class="cart-item" style="padding: 14px; border-bottom: 1px solid var(--md-sys-color-outline-variant); display: flex; justify-content: space-between; align-items: flex-start; background: var(--md-sys-color-surface);">
                 <div style="flex: 1;">
                     <div style="font-weight: 600; font-size: 14px; color: var(--md-sys-color-on-surface); margin-bottom: 2px;">${item.displayName}</div>
                     <div style="display: flex; flex-direction: column; gap: 1px;">

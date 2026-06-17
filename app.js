@@ -17,6 +17,27 @@ function initializeUI() {
         // 1.1 Sync Units (Dynamic UI)
         syncUnitDropdowns();
 
+        // 1.2 Initialize Theme
+        const savedTheme = localStorage.getItem('themePreference') || 'system';
+        window.applyTheme = function(theme) {
+            if (theme === 'system') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+        };
+        applyTheme(savedTheme);
+
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            themeToggle.checked = savedTheme === 'dark';
+            themeToggle.addEventListener('change', (e) => {
+                const newTheme = e.target.checked ? 'dark' : 'light';
+                localStorage.setItem('themePreference', newTheme);
+                applyTheme(newTheme);
+            });
+        }
+
         // 2. Initialize Data Services
         if (CategoryService) {
             CategoryService.initializeData();

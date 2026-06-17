@@ -1,4 +1,4 @@
-/**
+﻿/**
  * History Logic Module
  * Manages the UI for Sales History and Customer Profiles.
  */
@@ -99,16 +99,16 @@ window.renderHistoryStats = function (dateFilter = window.historyDateFilter || '
     }
 
     const cards = [
-        { label: 'Today Sales', value: stats.daily, icon: 'today', color: '#1a73e8' },
-        { label: 'This Week', value: stats.weekly, icon: 'calendar_view_week', color: '#34a853' },
-        { label: filteredLabel, value: filteredTotal, icon: 'analytics', color: '#f9ab00' }
+        { label: 'Today Sales', value: stats.daily, icon: 'today', color: 'var(--custom-color-info)' },
+        { label: 'This Week', value: stats.weekly, icon: 'calendar_view_week', color: 'var(--custom-color-success)' },
+        { label: filteredLabel, value: filteredTotal, icon: 'analytics', color: 'var(--custom-color-warning)' }
     ];
 
     statsContainer.innerHTML = cards.map(card => `
-        <div style="min-width: 140px; background: white; padding: 16px; border-radius: 16px; border: 1.5px solid #eee; scroll-snap-align: start; flex-shrink: 0;">
+        <div style="min-width: 140px; background: var(--md-sys-color-surface); padding: 16px; border-radius: 16px; border: 1.5px solid var(--md-sys-color-surface-variant); scroll-snap-align: start; flex-shrink: 0;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                 <span class="material-icons-round" style="font-size: 18px; color: ${card.color};">${card.icon}</span>
-                <span style="font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase;">${card.label}</span>
+                <span style="font-size: 11px; font-weight: 700; color: var(--md-sys-color-outline); text-transform: uppercase;">${card.label}</span>
             </div>
             <div style="font-size: 18px; font-weight: 900; color: var(--md-sys-color-on-surface);">₹${card.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
@@ -148,7 +148,7 @@ window.renderInvoiceList = function (searchQuery = '', dateFilter = 'all') {
     invoices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     if (invoices.length === 0) {
-        container.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;">No invoices found.</div>`;
+        container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--md-sys-color-outline);">No invoices found.</div>`;
         return;
     }
 
@@ -167,22 +167,22 @@ window.renderInvoiceList = function (searchQuery = '', dateFilter = 'all') {
                  ontouchstart="window.startHistoryLongPress('${inv.id}')"
                  ontouchend="window.cancelHistoryLongPress()"
                  onclick="window.handleHistoryClick('${inv.id}')"
-                 style="background: ${isSelected ? 'var(--md-sys-color-primary-container)' : 'white'}; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1.5px solid ${isSelected ? 'var(--md-sys-color-primary)' : '#eee'}; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; position: relative; overflow: hidden;">
+                 style="background: ${isSelected ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface)'}; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1.5px solid ${isSelected ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-variant)'}; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; position: relative; overflow: hidden;">
                 
-                ${isSelected ? `<div style="position: absolute; top: 0; right: 0; background: var(--md-sys-color-primary); color: white; padding: 2px 8px; border-radius: 0 0 0 12px;"><span class="material-icons-round" style="font-size: 14px;">check</span></div>` : ''}
+                ${isSelected ? `<div style="position: absolute; top: 0; right: 0; background: var(--md-sys-color-primary); color: var(--md-sys-color-surface); padding: 2px 8px; border-radius: 0 0 0 12px;"><span class="material-icons-round" style="font-size: 14px;">check</span></div>` : ''}
 
                 <div style="display: flex; gap: 14px; align-items: center;">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: ${inv.type === 'Quick' ? '#e3f2fd' : '#f3e5f5'}; color: ${inv.type === 'Quick' ? '#1976d2' : '#7b1fa2'}; display: flex; align-items: center; justify-content: center;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: ${inv.type === 'Quick' ? 'var(--custom-color-info-container)' : 'var(--md-sys-color-surface-container)'}; color: ${inv.type === 'Quick' ? 'var(--custom-color-info)' : 'var(--md-sys-color-primary)'}; display: flex; align-items: center; justify-content: center;">
                         <span class="material-icons-round">${inv.type === 'Quick' ? 'receipt_long' : 'design_services'}</span>
                     </div>
                     <div>
                         <div style="font-weight: 800; font-size: 15px;">${inv.customerName || 'Walk-in Customer'}</div>
-                        <div style="font-size: 12px; color: #888;">${dateStr} • ${timeStr}</div>
+                        <div style="font-size: 12px; color: var(--md-sys-color-outline);">${dateStr} • ${timeStr}</div>
                     </div>
                 </div>
                 <div style="text-align: right;">
                     <div style="font-weight: 900; font-size: 16px; color: var(--md-sys-color-primary);">₹${inv.total.toFixed(2)}</div>
-                    <div style="font-size: 10px; font-weight: 700; color: ${inv.balance > 0 ? '#d32f2f' : '#388e3c'}; text-transform: uppercase;">
+                    <div style="font-size: 10px; font-weight: 700; color: ${inv.balance > 0 ? 'var(--custom-color-danger)' : 'var(--custom-color-success)'}; text-transform: uppercase;">
                         ${inv.balance > 0 ? 'Pending' : 'Paid'}
                     </div>
                 </div>
@@ -231,7 +231,7 @@ window.renderCustomerList = function (searchQuery = '', dateFilter = 'all') {
     });
 
     if (customers.length === 0) {
-        container.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;">No customers found.</div>`;
+        container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--md-sys-color-outline);">No customers found.</div>`;
         return;
     }
 
@@ -246,9 +246,9 @@ window.renderCustomerList = function (searchQuery = '', dateFilter = 'all') {
                  ontouchstart="window.startHistoryLongPress('${c.id}')"
                  ontouchend="window.cancelHistoryLongPress()"
                  onclick="window.handleHistoryClick('${c.id}')"
-                 style="background: ${isSelected ? 'var(--md-sys-color-primary-container)' : 'white'}; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1.5px solid ${isSelected ? 'var(--md-sys-color-primary)' : '#eee'}; display: flex; justify-content: space-between; align-items: center; position: relative;">
+                 style="background: ${isSelected ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface)'}; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1.5px solid ${isSelected ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-variant)'}; display: flex; justify-content: space-between; align-items: center; position: relative;">
                 
-                ${isSelected ? `<div style="position: absolute; top: 0; right: 0; background: var(--md-sys-color-primary); color: white; padding: 2px 8px; border-radius: 0 0 0 12px;"><span class="material-icons-round" style="font-size: 14px;">check</span></div>` : ''}
+                ${isSelected ? `<div style="position: absolute; top: 0; right: 0; background: var(--md-sys-color-primary); color: var(--md-sys-color-surface); padding: 2px 8px; border-radius: 0 0 0 12px;"><span class="material-icons-round" style="font-size: 14px;">check</span></div>` : ''}
 
                 <div style="display: flex; gap: 14px; align-items: center;">
                     <div style="width: 44px; height: 44px; border-radius: 22px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); display: flex; align-items: center; justify-content: center; font-weight: 800;">
@@ -256,11 +256,11 @@ window.renderCustomerList = function (searchQuery = '', dateFilter = 'all') {
                     </div>
                     <div>
                         <div style="font-weight: 800; font-size: 15px;">${c.name}</div>
-                        <div style="font-size: 12px; color: #888;">${c.phone}</div>
+                        <div style="font-size: 12px; color: var(--md-sys-color-outline);">${c.phone}</div>
                     </div>
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-weight: 700; font-size: 12px; color: #666;">Total Visits</div>
+                    <div style="font-weight: 700; font-size: 12px; color: var(--md-sys-color-on-surface-variant);">Total Visits</div>
                     <div style="font-weight: 900; font-size: 16px;">${c.visitCount || 1}</div>
                 </div>
             </div>
@@ -342,31 +342,31 @@ window.openInvoiceDetails = function (id) {
 
     title.textContent = `Invoice #${inv.id.split('-')[1] || inv.id.slice(-4)}`;
     badge.textContent = inv.type.toUpperCase();
-    badge.style.background = inv.type === 'Quick' ? '#e3f2fd' : '#f3e5f5';
-    badge.style.color = inv.type === 'Quick' ? '#1976d2' : '#7b1fa2';
+    badge.style.background = inv.type === 'Quick' ? 'var(--custom-color-info-container)' : 'var(--md-sys-color-surface-container)';
+    badge.style.color = inv.type === 'Quick' ? 'var(--custom-color-info)' : 'var(--md-sys-color-primary)';
 
     content.innerHTML = `
-        <div style="background: white; padding: 20px; border-radius: 0 0 24px 24px; border-bottom: 1px solid #eee;">
+        <div style="background: var(--md-sys-color-surface); padding: 20px; border-radius: 0 0 24px 24px; border-bottom: 1px solid var(--md-sys-color-surface-variant);">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                 <div>
-                    <div style="font-size: 12px; color: #888; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Customer</div>
+                    <div style="font-size: 12px; color: var(--md-sys-color-outline); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Customer</div>
                     <div style="font-size: 18px; font-weight: 900;">${inv.customerName || 'Walk-in'}</div>
-                    <div style="font-size: 14px; color: #666;">${inv.customerPhone || 'No contact'}</div>
+                    <div style="font-size: 14px; color: var(--md-sys-color-on-surface-variant);">${inv.customerPhone || 'No contact'}</div>
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-size: 12px; color: #888; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Date</div>
+                    <div style="font-size: 12px; color: var(--md-sys-color-outline); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Date</div>
                     <div style="font-size: 14px; font-weight: 700;">${new Date(inv.createdAt).toLocaleDateString()}</div>
-                    <div style="font-size: 12px; color: #666;">${new Date(inv.createdAt).toLocaleTimeString()}</div>
+                    <div style="font-size: 12px; color: var(--md-sys-color-on-surface-variant);">${new Date(inv.createdAt).toLocaleTimeString()}</div>
                 </div>
             </div>
             
-            <div style="background: #f8f9fa; border-radius: 12px; padding: 12px;">
-                <div style="font-size: 11px; font-weight: 800; color: #888; text-transform: uppercase; margin-bottom: 10px;">Items Summary</div>
+            <div style="background: var(--md-sys-color-surface-container); border-radius: 12px; padding: 12px;">
+                <div style="font-size: 11px; font-weight: 800; color: var(--md-sys-color-outline); text-transform: uppercase; margin-bottom: 10px;">Items Summary</div>
                 ${inv.items.map(item => `
                     <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
                         <div style="flex: 1;">
                             <div style="font-size: 14px; font-weight: 700;">${item.displayName || item.name}</div>
-                            <div style="font-size: 12px; color: #888;">${item.qty} ${item.unit || ''} × ₹${item.price}</div>
+                            <div style="font-size: 12px; color: var(--md-sys-color-outline);">${item.qty} ${item.unit || ''} × ₹${item.price}</div>
                         </div>
                         <div style="font-weight: 800; font-size: 14px;">₹${(item.total || (item.qty * item.price)).toFixed(2)}</div>
                     </div>
@@ -375,32 +375,32 @@ window.openInvoiceDetails = function (id) {
         </div>
         
         <div style="padding: 20px;">
-            <div style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+            <div style="background: var(--md-sys-color-surface); border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                    <span style="color: #666; font-weight: 600;">Sub-Total</span>
+                    <span style="color: var(--md-sys-color-on-surface-variant); font-weight: 600;">Sub-Total</span>
                     <span style="font-weight: 700;">₹${(inv.originalTotal || inv.total).toFixed(2)}</span>
                 </div>
                 ${inv.discount > 0 ? `
-                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: #d32f2f;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--custom-color-danger);">
                     <span style="font-weight: 600;">Discount</span>
                     <span style="font-weight: 700;">- ₹${inv.discount.toFixed(2)}</span>
                 </div>
                 ` : ''}
-                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-top: 8px; border-top: 1px solid #f0f0f0;">
-                    <span style="color: #000; font-weight: 800; font-size: 15px;">Final Amount</span>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-top: 8px; border-top: 1px solid var(--md-sys-color-surface-variant);">
+                    <span style="color: var(--md-sys-color-on-surface); font-weight: 800; font-size: 15px;">Final Amount</span>
                     <span style="font-weight: 900; font-size: 18px; color: var(--md-sys-color-primary);">₹${inv.total.toFixed(2)}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                    <span style="color: #666; font-weight: 600;">Payment Mode</span>
-                    <span style="font-weight: 700; color: #444;">${inv.paymentMode || 'Cash'}</span>
+                    <span style="color: var(--md-sys-color-on-surface-variant); font-weight: 600;">Payment Mode</span>
+                    <span style="font-weight: 700; color: var(--md-sys-color-on-surface);">${inv.paymentMode || 'Cash'}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                    <span style="color: #2e7d32; font-weight: 600;">Received</span>
-                    <span style="font-weight: 900; color: #2e7d32;">₹${inv.paid.toFixed(2)}</span>
+                    <span style="color: var(--custom-color-success); font-weight: 600;">Received</span>
+                    <span style="font-weight: 900; color: var(--custom-color-success);">₹${inv.paid.toFixed(2)}</span>
                 </div>
-                <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px dashed #ddd;">
-                    <span style="font-weight: 800; color: ${inv.balance > 0 ? '#d32f2f' : '#666'};">Balance Due</span>
-                    <span style="font-weight: 900; color: ${inv.balance > 0 ? '#d32f2f' : '#666'};">₹${inv.balance.toFixed(2)}</span>
+                <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px dashed var(--md-sys-color-outline-variant);">
+                    <span style="font-weight: 800; color: ${inv.balance > 0 ? 'var(--custom-color-danger)' : 'var(--md-sys-color-on-surface-variant)'};">Balance Due</span>
+                    <span style="font-weight: 900; color: ${inv.balance > 0 ? 'var(--custom-color-danger)' : 'var(--md-sys-color-on-surface-variant)'};">₹${inv.balance.toFixed(2)}</span>
                 </div>
             </div>
         </div>
@@ -445,15 +445,15 @@ window.openCustomerProfile = function (phone) {
             </div>
             <div style="flex: 1;">
                 <h2 style="margin: 0; font-size: 22px; font-weight: 900;">${customer.name}</h2>
-                <div style="display: flex; align-items: center; gap: 4px; color: #666; font-size: 14px; margin-top: 4px;">
+                <div style="display: flex; align-items: center; gap: 4px; color: var(--md-sys-color-on-surface-variant); font-size: 14px; margin-top: 4px;">
                     <span class="material-icons-round" style="font-size: 16px;">phone</span>
                     ${customer.phone}
                 </div>
                 <div style="display: flex; gap: 10px; margin-top: 12px;">
-                    <div style="background: #f0f4f8; padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #546e7a;">
+                    <div style="background: var(--md-sys-color-surface-container); padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--text-secondary);">
                         ${customer.visitCount || 1} Visits
                     </div>
-                    <div style="background: #e8f5e9; padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #2e7d32;">
+                    <div style="background: var(--custom-color-success-container); padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--custom-color-success);">
                         ₹${customer.totalSpent.toFixed(0)} Total
                     </div>
                 </div>
@@ -466,14 +466,14 @@ window.openCustomerProfile = function (phone) {
     invoices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     if (invoices.length === 0) {
-        historyList.innerHTML = `<div style="text-align: center; padding: 30px; color: #888;">No billing history.</div>`;
+        historyList.innerHTML = `<div style="text-align: center; padding: 30px; color: var(--md-sys-color-outline);">No billing history.</div>`;
     } else {
         historyList.innerHTML = invoices.map(inv => `
-            <div style="background: #f8f9fa; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;"
+            <div style="background: var(--md-sys-color-surface-container); border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;"
                  onclick="window.openInvoiceDetails('${inv.id}')">
                 <div>
                     <div style="font-weight: 800; font-size: 14px;">${inv.type} Bill #${inv.id.split('-')[1] || inv.id.slice(-4)}</div>
-                    <div style="font-size: 11px; color: #888;">${new Date(inv.createdAt).toLocaleDateString()}</div>
+                    <div style="font-size: 11px; color: var(--md-sys-color-outline);">${new Date(inv.createdAt).toLocaleDateString()}</div>
                 </div>
                 <div style="font-weight: 900; color: var(--md-sys-color-primary);">₹${inv.total.toFixed(2)}</div>
             </div>

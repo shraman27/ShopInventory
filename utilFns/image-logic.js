@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Image Utilities and Logic
  * Handles client-side image compression, file reading, and photo viewing.
  */
@@ -23,7 +23,7 @@ function openMediaViewer(event, itemId, mode = 'photo', overrideItem = null) {
         if (viewerImage) viewerImage.style.display = 'none';
         if (viewerColorSwatch) {
             viewerColorSwatch.style.display = 'flex';
-            viewerColorSwatch.style.backgroundColor = item.Hex_Code || '#CCCCCC';
+            viewerColorSwatch.style.backgroundColor = item.Hex_Code || 'var(--md-sys-color-outline-variant)';
         }
     } else {
         const photoSrc = item.Photo;
@@ -37,7 +37,7 @@ function openMediaViewer(event, itemId, mode = 'photo', overrideItem = null) {
             if (viewerImage) viewerImage.style.display = 'none';
             if (viewerColorSwatch) {
                 viewerColorSwatch.style.display = 'flex';
-                viewerColorSwatch.style.backgroundColor = item.Hex_Code || '#CCCCCC';
+                viewerColorSwatch.style.backgroundColor = item.Hex_Code || 'var(--md-sys-color-outline-variant)';
             }
         }
     }

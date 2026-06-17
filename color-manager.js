@@ -1,4 +1,4 @@
-// ═════════════════════════════════════════════════════════════════════
+﻿// ═════════════════════════════════════════════════════════════════════
 // COLOR MANAGER - Centralized color extraction and processing logic
 // ═════════════════════════════════════════════════════════════════════
 
@@ -89,7 +89,7 @@ function extractDominantColor(imageData) {
             // Count color frequencies (using quantization for performance)
             const colorMap = {};
             let maxCount = 0;
-            let dominantColor = '#FF0000'; // fallback
+            let dominantColor = 'var(--custom-color-danger)'; // fallback
 
             // Sample every 4th pixel to improve performance (1/16th of pixels)
             for (let i = 0; i < data.length; i += 16) {
@@ -264,10 +264,10 @@ async function processColorChart(imageData) {
 }
 
 /**
- * Get contrasting text color (black or white) for a background color
+ * Get contrasting text color (var(--md-sys-color-on-surface) or var(--md-sys-color-surface)) for a background color
  * Useful for displaying text over color swatches
  * @param {string} hexColor - Hex color code
- * @returns {string} Either '#000000' or '#FFFFFF'
+ * @returns {string} Either 'var(--md-sys-color-on-surface)' or 'var(--md-sys-color-surface)'
  */
 function getContrastingTextColor(hexColor) {
     // Remove # if present
@@ -281,8 +281,8 @@ function getContrastingTextColor(hexColor) {
     // Calculate luminance using relative luminance formula
     const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-    // Return black for light backgrounds, white for dark backgrounds
-    return luminance > 0.5 ? '#000000' : '#FFFFFF';
+    // Return var(--md-sys-color-on-surface) for light backgrounds, var(--md-sys-color-surface) for dark backgrounds
+    return luminance > 0.5 ? 'var(--md-sys-color-on-surface)' : 'var(--md-sys-color-surface)';
 }
 
 /**

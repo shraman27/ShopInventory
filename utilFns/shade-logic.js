@@ -27,8 +27,8 @@ function openShadeModal(targetListElement = null, mode = 'add', itemId = null, s
     shadeModalContext.editingRow = null;
 
     form.reset();
-    document.getElementById('shade-color-picker').value = '#FF0000';
-    document.getElementById('shade-hex-input').value = '#FF0000';
+    document.getElementById('shade-color-picker').value = '#e57373';
+    document.getElementById('shade-hex-input').value = '#e57373';
 
     const imageToggle = document.getElementById('shade-image-toggle');
     if (imageToggle) imageToggle.checked = false;
@@ -258,9 +258,9 @@ function addShadeRow(data, targetList) {
 
     row.innerHTML = `
         <div class="shade-edit-info">
-            <label class="shade-edit-swatch" style="cursor: pointer; border: 1px solid #000000; box-shadow: 0 3px 8px rgba(0,0,0,0.1); border-radius: 50%; overflow: hidden; position: relative; display: block; margin: 0;">
-                <input type="color" class="shade-color-picker" value="${data.hex_code || '#FF0000'}" style="opacity: 0; position: absolute; width:100%; height:100%; left:0; top:0; cursor:pointer;" onchange="this.nextElementSibling.style.backgroundColor = this.value">
-                <div class="color-display" style="width: 100%; height: 100%; background-color: ${data.hex_code || '#FF0000'};"></div>
+            <label class="shade-edit-swatch" style="cursor: pointer; border: 1px solid var(--md-sys-color-on-surface); box-shadow: 0 3px 8px rgba(0,0,0,0.1); border-radius: 50%; overflow: hidden; position: relative; display: block; margin: 0;">
+                <input type="color" class="shade-color-picker" value="${data.hex_code || '#e57373'}" style="opacity: 0; position: absolute; width:100%; height:100%; left:0; top:0; cursor:pointer;" onchange="this.nextElementSibling.style.backgroundColor = this.value">
+                <div class="color-display" style="width: 100%; height: 100%; background-color: ${data.hex_code || '#e57373'};"></div>
                 ${photo ? `<img src="${photo}" style="position: absolute; width:100%; height:100%; top:0; left:0; pointer-events:none; object-fit: cover;">` : ''}
             </label>
             <div class="shade-edit-name-container">
@@ -607,8 +607,8 @@ function openShadeEditModal(itemId, shadeIndex) {
     // Show Rolls if MPR > 1
     document.getElementById('shade-stock').value = (mpr > 1) ? Math.floor((shade.stock || 0) / mpr) : (shade.stock || 0);
 
-    document.getElementById('shade-hex-input').value = shade.hex_code || '#FF0000';
-    document.getElementById('shade-color-picker').value = shade.hex_code || '#FF0000';
+    document.getElementById('shade-hex-input').value = shade.hex_code || '#e57373';
+    document.getElementById('shade-color-picker').value = shade.hex_code || '#e57373';
 
     if (shade.photo) {
         document.getElementById('shade-image-toggle').checked = true;
@@ -647,7 +647,7 @@ function handleShadeSave(e) {
     }
 
     const rawQty = parseFloat(document.getElementById('shade-stock').value) || 0;
-    const hexVal = document.getElementById('shade-hex-input').value || '#FF0000';
+    const hexVal = document.getElementById('shade-hex-input').value || '#e57373';
     const nameInput = document.getElementById('shade-name');
     const nameVal = nameInput.value.trim();
 
