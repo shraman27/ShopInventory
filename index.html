@@ -421,7 +421,7 @@
                         </div>
 
                         <div id="bill-balance-display"
-                            style="font-size: 13px; font-weight: 600; color: #dc3545; margin-top: 8px; padding: 8px 12px; background: var(--custom-color-danger-container); border-radius: 8px; display: none;">
+                            style="font-size: 13px; font-weight: 600; color: var(--custom-color-danger); margin-top: 8px; padding: 8px 12px; background: var(--custom-color-danger-container); border-radius: 8px; display: none;">
                             <span class="material-icons-round"
                                 style="font-size: 15px; vertical-align: middle; margin-right: 4px;">account_balance_wallet</span>
                             Balance to Khata: ₹<span id="bill-remaining-balance">0</span>
@@ -865,11 +865,9 @@
                                 <h3>Dark Mode</h3>
                                 <p>Switch between light and dark theme</p>
                             </div>
-                            <label class="switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
-                                <input type="checkbox" id="theme-toggle" style="opacity: 0; width: 0; height: 0;">
-                                <span class="slider round" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--md-sys-color-surface-variant); transition: .4s; border-radius: 24px;">
-                                    <span style="position: absolute; content: ''; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: var(--md-sys-color-surface); transition: .4s; border-radius: 50%;"></span>
-                                </span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="theme-toggle">
+                                <span class="slider"></span>
                             </label>
                         </div>
 
@@ -1900,12 +1898,12 @@
             <div class="ledger-actions"
                 style="position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 16px; background: var(--md-sys-color-surface); border-top: 1px solid var(--md-sys-color-outline-variant); display: flex; gap: 10px; z-index: 10;">
                 <button class="btn-khata-gave" onclick="window.startNewKhataBill()"
-                    style="flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 11px; color: white; background: #dc3545; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;">
+                    style="flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 11px; color: var(--md-sys-color-on-error); background: var(--md-sys-color-error); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;">
                     <span class="material-icons-round" style="font-size: 18px;">receipt</span>
                     ADD NEW BILL
                 </button>
                 <button class="btn-khata-got" onclick="window.openTransactionModal('got')"
-                    style="flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 11px; color: white; background: #28a745; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;">
+                    style="flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 11px; color: #fff; background: var(--custom-color-success-container); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;">
                     <span class="material-icons-round" style="font-size: 18px;">account_balance_wallet</span>
                     ADD RECEIVE AMOUNT
                 </button>
@@ -2083,7 +2081,7 @@
                             Party</button>
                     </div>
                     <button type="button" id="btn-delete-party" class="btn-text"
-                        style="color: #dc3545; display: none; padding: 12px; font-size: 14px;">
+                        style="color: var(--custom-color-danger); display: none; padding: 12px; font-size: 14px;">
                         <span class="material-icons-round"
                             style="font-size: 18px; vertical-align: middle; margin-right: 6px;">delete_forever</span>
                         Delete This Party
@@ -2105,7 +2103,7 @@
                         style="flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; background: transparent; color: var(--md-sys-color-on-surface-variant);">SALE
                         / BILL</button>
                     <button type="button" id="toggle-txn-got"
-                        style="flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; background: #28a745; color: white;">PAYMENT</button>
+                        style="flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; background: var(--custom-color-success-container); color: #fff;">PAYMENT</button>
                 </div>
 
                 <input type="hidden" id="txn-type" value="got">
@@ -2437,7 +2435,7 @@
     <script src="app.js"></script>
     <!-- =================== NEW SERVICE TICKET MODAL =================== -->
     <div id="new-service-modal" class="modal slide-up-modal">
-        <div class="modal-content" style="max-width: 500px; padding: 24px; border-radius: 20px; padding-bottom: 40px;">
+        <div class="modal-content" style="max-width: 500px; width: 94%; padding: 20px; border-radius: 20px; padding-bottom: 32px; max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="margin: 0; font-size: 18px;">New Service</h2>
                 <button class="btn-icon-only" onclick="window.closeNewServiceModal()">
@@ -2682,9 +2680,9 @@
     <!-- =================== TICKET DETAILS MODAL =================== -->
     <div id="ticket-details-modal" class="modal slide-up-modal">
         <div class="modal-content"
-            style="max-width: 500px; padding: 24px; border-radius: 20px; max-height: 85vh; overflow-y: auto;">
+            style="max-width: 500px; width: 94%; padding: 0; border-radius: 20px; max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;">
             <div
-                style="position: sticky; top: -24px; background: var(--surface-container-high); padding: 12px 0; margin-top: -12px; z-index: 10; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--md-sys-color-outline-variant); margin-bottom: 20px;">
+                style="position: sticky; top: 0; background: var(--surface-container-high); padding: 16px 20px; z-index: 10; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--md-sys-color-outline-variant); border-radius: 20px 20px 0 0;">
                 <div>
                     <h2 id="td-ticket-id" style="margin: 0; font-size: 18px; color: var(--md-sys-color-primary);">
                         #T-1000</h2>
@@ -2695,6 +2693,7 @@
                     <span class="material-icons-round">close</span>
                 </button>
             </div>
+            <div style="padding: 20px;">
 
             <div style="margin-bottom: 16px;">
                 <h3 id="td-customer-name" style="margin: 0; font-size: 20px; font-weight: 700;">Customer Name</h3>
@@ -2732,13 +2731,13 @@
                     <span id="td-total" style="font-weight: 600;">₹0</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
-                    <span style="color: #28a745;">Paid Advance:</span>
-                    <span id="td-paid" style="font-weight: 600; color: #28a745;">₹0</span>
+                    <span style="color: var(--custom-color-success);">Paid Advance:</span>
+                    <span id="td-paid" style="font-weight: 600; color: var(--custom-color-success);">₹0</span>
                 </div>
                 <div
-                    style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #ccc; margin-top: 10px;">
+                    style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--md-sys-color-outline-variant); margin-top: 10px;">
                     <span style="font-weight: 700; font-size: 16px;">Balance Due:</span>
-                    <span id="td-balance" style="font-weight: 800; color: #dc3545; font-size: 18px;">₹0</span>
+                    <span id="td-balance" style="font-weight: 800; color: var(--custom-color-danger); font-size: 18px;">₹0</span>
                 </div>
             </div>
 
@@ -2746,6 +2745,7 @@
             <div id="td-actions-container">
                 <!-- Buttons injected dynamically -->
             </div>
+            </div><!-- end inner padding wrapper -->
         </div>
     </div>
 

@@ -1,4 +1,4 @@
-﻿/* Premium Searchable Dropdown (Search Inside) */
+/* Premium Searchable Dropdown (Search Inside) */
 .service-dropdown {
     position: relative;
     width: 100%;
@@ -209,6 +209,8 @@
 
     --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
     --transition-standard: 300ms cubic-bezier(0.2, 0, 0, 1);
+
+    color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -272,6 +274,8 @@
         --md-sys-color-surface-container-high: #2B2930;
         --md-sys-color-surface-container-highest: #36343B;
         --md-sys-color-surface-container-low: #1D1B20;
+
+        color-scheme: dark;
     }
 }
 
@@ -335,6 +339,8 @@
     --md-sys-color-surface-container-high: #2B2930;
     --md-sys-color-surface-container-highest: #36343B;
     --md-sys-color-surface-container-low: #1D1B20;
+
+    color-scheme: dark;
 }
 
 
@@ -407,7 +413,7 @@ body.modal-open {
 main.main-content {
     flex: 1;
     overflow-y: auto;
-    overflow-x: hidden;
+    overflow-x: clip; /* clip (not hidden) allows child sticky/scroll containers to work */
     -webkit-overflow-scrolling: touch;
     position: relative;
     /* Padding moved to individual views to allow no-scroll views to fill screen */
@@ -631,9 +637,9 @@ button,
 }
 
 .chip.active {
-    background-color: #6750A4;
-    color: var(--md-sys-color-surface);
-    border-color: #6750A4;
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border-color: var(--md-sys-color-primary);
 }
 
 .add-chip-style {
@@ -922,8 +928,8 @@ button,
     }
 
     :root:not([data-theme="light"]) .margin-low {
-        background-color: #8C1D18;
-        color: var(--custom-color-danger-container);
+        background-color: var(--custom-color-danger-container);
+        color: var(--custom-color-danger);
     }
 }
 
@@ -938,8 +944,8 @@ button,
 }
 
 :root[data-theme="dark"] .margin-low {
-    background-color: #8C1D18;
-    color: var(--custom-color-danger-container);
+    background-color: var(--custom-color-danger-container);
+    color: var(--custom-color-danger);
 }
 
 
@@ -1011,6 +1017,69 @@ button,
     /* offset for border width */
 }
 
+/* ============================================================
+   GLOBAL FORM ELEMENT THEMING — Critical for Dark Mode
+   Forces ALL inputs/selects/textareas to use theme variables
+   instead of browser-default black-on-white.
+   ============================================================ */
+input,
+input[type="text"],
+input[type="number"],
+input[type="tel"],
+input[type="email"],
+input[type="date"],
+input[type="time"],
+input[type="search"],
+input[type="password"],
+select,
+textarea {
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--surface-container);
+    font-family: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+    opacity: 0.75;
+}
+
+/* .form-input — Used in Service modals and Prompt modal */
+.form-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--md-sys-color-outline-variant);
+    background-color: var(--surface-container);
+    color: var(--md-sys-color-on-surface);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+    box-sizing: border-box;
+}
+
+.form-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+    opacity: 0.7;
+}
+
+.form-input:focus {
+    border-color: var(--md-sys-color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 15%, transparent);
+}
+
+/* Textarea variant */
+textarea.form-input {
+    height: auto;
+    min-height: 80px;
+    padding: 12px 14px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
 /* Hide Spinners for Number Inputs */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
@@ -1022,6 +1091,7 @@ input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
 }
+
 
 /* Color Picker Row */
 .color-picker-wrapper {
@@ -1144,7 +1214,7 @@ input[type="color"]::-webkit-color-swatch {
 
 #btn-add-gallery-photo:hover,
 #btn-add-gallery-photo-new:hover {
-    background-color: #D6C7FF;
+    background-color: var(--md-sys-color-primary-container);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(103, 80, 164, 0.15);
 }
@@ -2865,7 +2935,8 @@ input[type="color"]::-webkit-color-swatch {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 280px;
+    width: min(280px, 85vw); /* viewport-safe: never exceeds 85% of screen */
+    max-width: 280px;
     background-color: var(--md-sys-color-surface);
     /* Pure background */
     z-index: 999;
@@ -3497,7 +3568,7 @@ input:disabled {
 
 .action-sheet {
     background-color: var(--md-sys-color-surface);
-    width: 280px;
+    width: min(280px, 90vw); /* viewport-safe: never exceeds 90% of screen width */
     border-radius: 28px;
     margin-bottom: 32px;
     padding: 12px 12px 16px;
@@ -4744,7 +4815,8 @@ input:disabled {
     background: var(--md-sys-color-surface-container-high);
     border-radius: 16px;
     padding: 16px;
-    width: 280px;
+    width: min(280px, calc(100vw - 32px)); /* viewport-safe */
+    max-width: 280px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
     border: 1px solid var(--md-sys-color-outline-variant);
     z-index: 1101;
@@ -4802,6 +4874,7 @@ input:disabled {
     display: inline-block;
     width: 50px;
     height: 28px;
+    flex-shrink: 0;
 }
 
 .toggle-switch input {
@@ -4810,33 +4883,79 @@ input:disabled {
     height: 0;
 }
 
-.slider {
+.toggle-switch .slider {
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: var(--md-sys-color-outline-variant);
-    transition: .4s;
+    background-color: #DCD6E2;
+    border: 1.5px solid rgba(103, 80, 164, 0.30);
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     border-radius: 34px;
+    box-sizing: border-box;
 }
 
-.slider:before {
+.toggle-switch .slider:before {
     position: absolute;
     content: "";
     height: 20px;
     width: 20px;
-    left: 4px;
-    bottom: 4px;
-    background-color: var(--md-sys-color-surface);
-    transition: .4s;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), background-color 0.25s ease;
     border-radius: 50%;
 }
 
-input:checked+.slider {
+.toggle-switch input:checked + .slider {
     background-color: var(--md-sys-color-primary);
+    border-color: rgba(103, 80, 164, 0.55);
 }
 
-input:checked+.slider:before {
-    transform: translateX(22px);
+.toggle-switch input:checked + .slider:before {
+    transform: translate(21px, -50%);
+    background-color: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .toggle-switch .slider {
+        background-color: #2B2930;
+        border-color: rgba(202, 196, 208, 0.35);
+    }
+
+    :root:not([data-theme="light"]) .toggle-switch .slider:before {
+        background-color: #CAC4D0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    :root:not([data-theme="light"]) .toggle-switch input:checked + .slider {
+        background-color: var(--md-sys-color-primary);
+        border-color: rgba(208, 188, 255, 0.5);
+    }
+
+    :root:not([data-theme="light"]) .toggle-switch input:checked + .slider:before {
+        background-color: var(--md-sys-color-on-primary);
+    }
+}
+
+:root[data-theme="dark"] .toggle-switch .slider {
+    background-color: #2B2930;
+    border-color: rgba(202, 196, 208, 0.35);
+}
+
+:root[data-theme="dark"] .toggle-switch .slider:before {
+    background-color: #CAC4D0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .toggle-switch input:checked + .slider {
+    background-color: var(--md-sys-color-primary);
+    border-color: rgba(208, 188, 255, 0.5);
+}
+
+:root[data-theme="dark"] .toggle-switch input:checked + .slider:before {
+    background-color: var(--md-sys-color-on-primary);
 }
 
 /* Custom Modals */
@@ -5046,10 +5165,15 @@ input[name="bill-payment-mode"]:checked+.payment-mode-pill {
     }
 }
 
-/* Responsive Fixes for Form Containers on Mobile */
+/* ============================================================
+   RESPONSIVE LAYOUT FIXES — Mobile Overflow & Clipping
+   Covers all 8 overflow bug categories identified in audit.
+   ============================================================ */
+
+/* Fix 1: Form flex rows — stack vertically on mobile */
 @media (max-width: 600px) {
 
-    /* Target explicit flex groups and grid groups containing pricing and alerts */
+    /* Named form groups */
     #add-modal-standard-prices-group,
     #add-modal-global-price-group,
     #settings-standard-prices-group,
@@ -5057,9 +5181,20 @@ input[name="bill-payment-mode"]:checked+.payment-mode-pill {
     #add-multi-unit-group,
     #edit-multi-unit-group,
     #add-stock-roll-group,
-    #edit-stock-roll-group,
-    .md-form>div[style*="display: flex; gap: 16px;"],
-    .md-form>div[style*="display: flex; gap: 12px;"] {
+    #edit-stock-roll-group {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Generic flex rows inside forms — catch-all via inline style attribute */
+    .md-form > div[style*="display: flex; gap: 16px;"],
+    .md-form > div[style*="display: flex; gap: 12px;"],
+    .md-form > div[style*="display:flex; gap: 16px;"],
+    form > div[style*="display: flex; gap: 16px;"],
+    form > div[style*="display: flex; gap: 12px;"] {
         display: flex !important;
         flex-direction: column !important;
         gap: 12px !important;
@@ -5069,7 +5204,6 @@ input[name="bill-payment-mode"]:checked+.payment-mode-pill {
 
     .form-group {
         min-width: 0 !important;
-        /* Ensure flex items can shrink below intrinsic width */
         width: 100% !important;
         box-sizing: border-box !important;
     }
@@ -5081,6 +5215,19 @@ input[name="bill-payment-mode"]:checked+.payment-mode-pill {
         min-width: 0 !important;
         box-sizing: border-box !important;
     }
+
+    /* Fix 5: Bill Party Dropdown — clamp to viewport */
+    #bill-party-drop-menu {
+        max-width: calc(100vw - 32px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Fix 2: Action sheet extra safety on very small screens */
+    .action-sheet {
+        width: min(280px, 88vw) !important;
+    }
 }
 
 /* Global Box Sizing Safety */
@@ -5091,21 +5238,19 @@ input[name="bill-payment-mode"]:checked+.payment-mode-pill {
 }
 
 /* Ensure no horizontal overflow on body */
-body,
-.app-container {
+body {
     overflow-x: hidden !important;
     max-width: 100vw;
+}
+
+.app-container {
+    overflow-x: hidden !important;
 }
 
 /* Ensure modally fixed hardcoded widths scale */
 .modal-content {
     width: 92% !important;
     max-width: 500px !important;
-}#theme-toggle:checked + .slider {
-    background-color: var(--md-sys-color-primary) !important;
-}
-#theme-toggle:checked + .slider span {
-    transform: translateX(20px);
 }
 
 :root[data-theme="dark"] ::-webkit-calendar-picker-indicator {
